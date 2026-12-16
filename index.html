@@ -278,6 +278,17 @@ tr.clic { cursor: pointer; }
 .tile .v .pill { font-size: 15px; padding: 2px 12px; vertical-align: middle; }
 td.num .mpsub { font-weight: 400; white-space: nowrap; }
 select.sel { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); }
+/* buscador de materia prima */
+.toolbar input#mpQ { width: 400px; max-width: 100%; min-width: 0; flex: 0 1 400px; }
+.card-head > .toolbar { max-width: 100%; min-width: 0; }
+.mp-busca { display: grid; gap: 12px; min-width: 0; }
+.mp-busca .tiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.mp-busca-src { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); font-size: 13px; }
+.mp-busca-src .ink2 { flex: 1; min-width: 220px; }
+.mp-busca-head { display: flex; gap: 10px 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.mp-busca-head h3 { margin: 0; font-size: 17px; }
+.mp-busca .tiles { margin-bottom: 0; }
+.pill.nuevo { color: var(--accent); margin-left: 6px; }
 tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 @media (max-width: 720px) {
@@ -350,6 +361,7 @@ tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; 
           <option value="todos">Todos</option>
           <option value="mercadolibre">Mercado Libre</option>
           <option value="tienda_online">Tienda online</option>
+          <option value="mostrador">Mostrador</option>
         </select>
       </div>
       <div class="fgroup">
@@ -439,7 +451,7 @@ const ICON = {
 function tag(kind, cls, label) { const t = h("span", { class: "tag " + cls }); t.innerHTML = ICON[kind]; t.append(document.createTextNode(label)); return t; }
 
 /* ===================== Config de la app (un solo lugar para tocar) ===================== */
-const APP = { id: "grafica-rotacion", nombre: "Rotación de ventas", version: "2026-11-27.1" };
+const APP = { id: "grafica-rotacion", nombre: "Rotación de ventas", version: "2026-12-16.1" };
 const UMBRALES = {
   frenadoDias: 14,   // días sin vender (habiendo vendido en 90 d) para marcar "Frenado"
   caida: -0.30,      // velocidad 30 d vs 90 d para "En caída"
@@ -449,6 +461,7 @@ const UMBRALES = {
 };
 /* Refresco en vivo: la pantalla se actualiza sola, sin recargar.
    Origen: ML entra cada 5 min (ml-mcp-sync-ventas), Tienda Nube al instante / cada 10 min,
+   mostrador cada 10 min (pos-sync),
    y la base de la app (rot_ventas_det) se recalcula cada 2 min (cron rot-refrescar-3d). */
 const REFRESCO = {
   cadaSeg: 120,         // cada cuánto se traen las ventas nuevas
@@ -470,6 +483,11 @@ const MP_CFG = {
   autoDetectarCadaMin: 5,                             // al entrar a la pestaña, vuelve a leer el Excel si pasaron más de N minutos
   minFilasProductos: 50,                              // si se leen menos SKUs, se asume hoja equivocada y no se compara
   ignorarSku: [/^0 - /],                              // filas de control (ej. "0 - FECHA ACTUALIZACION DE PRECIOS")
+  buscador: {                                         // buscador de la pestaña: SKUs de BASE GENERAL de una MP, con el Excel en vivo
+    frescuraSeg: 60,                                  // al buscar, si la última lectura del Excel tiene más de N s, se vuelve a leer
+    reintentoMin: 5,                                  // si no estaban el agente o el Excel, no reintenta solo antes de N min ("Leer Excel ahora" fuerza)
+    maxSelResumen: 60,                                // "Ver en Resumen" lleva hasta N SKUs con venta
+  },
   productos: { hoja: "BASE GENERAL", fila: 2, clave: "sku", obligatorias: ["codigo_mp", "sku", "unid_total", "division", "cant_padre"], cols: {
     codigo_mp: ["codigo mat prima"], sku: ["sku"], tipo: ["tipo producto"],
     unid_total: ["cant. unidades total", "cant unidades total"], division: ["division cantidad del padre"], cant_padre: ["cantidad del padre"] } },
@@ -569,6 +587,15 @@ const AYUDA = {
   "MP por unidad vendida": "Cuánta materia prima (tal cual se compra) consume 1 unidad vendida del SKU = factor ÷ \"Unidades por Paquete\". Ej.: 1 \"15\" = 1 paquete ÷ 50 = 0,02 MP de la 339. Abajo, el factor en su unidad de consumo. Si la materia prima es plana o dudosa, se muestra solo el factor en su unidad. \"sin factor\": falta un dato en el Excel y su consumo no se suma.",
   "% del consumo 90 d": "Parte del consumo de 90 días de esta materia prima que explica cada SKU.",
 };
+// Buscador de materia prima (SKUs de BASE GENERAL)
+Object.assign(AYUDA, {
+  "SKUs asociados (BASE GENERAL)": "Todos los SKUs de la hoja BASE GENERAL que usan esta materia prima, vendan o no: los directos (la tienen en \"codigo mat prima\") más los que usan una materia prima que sale de ella (cadena de MATERIA PRIMA: CODIGO 1/2 o papeles cortados). Fuente: el Excel abierto en esta PC (en vivo); si no se puede leer, la copia guardada (lo dice arriba de la lista).",
+  "Directos": "SKUs que tienen esta materia prima en la columna \"codigo mat prima\" de BASE GENERAL.",
+  "Por la cadena": "SKUs que usan otra materia prima que sale de esta (ej. el Kraft A4 588 sale del pliego 58). En la columna \"Vía\" ves el camino. Una pizarra con CODIGO 1 y 2 aparece en las dos materias primas.",
+  "Con venta 90 d": "De los SKUs asociados, cuántos tuvieron al menos una venta válida en los últimos 90 días, todos los canales. Ventas de la app; el resto no vendió (igual se listan).",
+  "Fila BASE GENERAL": "Número de fila del SKU en la hoja BASE GENERAL del Excel, para encontrarlo rápido.",
+  "Tipo producto": "Columna \"Tipo Producto\" de BASE GENERAL (ej. Multiplicador, Elaborado, Materia prima). Vacía si el Excel no la tiene cargada.",
+});
 // el ranking de materias primas rotula las columnas con "(MP)": misma ayuda
 for (const k of ["Consumo 30 d", "Consumo/día 30 d", "Consumo 90 d"]) AYUDA[k + " (MP)"] = AYUDA[k];
 function ayuda(texto) {
@@ -628,6 +655,7 @@ const state = {
     det: { sinVenta: false },
     mensual: new Map(),                                 // código -> { filas | cargando | error }
     excel: { estado: "inactivo", msg: "", ts: 0, libro: null, equipo: null, leidoAt: null, lectura: null, diff: null, columnas: null },
+    busca: { key: null },                               // buscador: índices de la fuente (Excel en vivo o copia), se rearman si cambia
   },
 };
 
@@ -1195,8 +1223,8 @@ function vistaResumen(r) {
       h("ul", { class: "defs" },
         h("li", { text: `Venta válida: excluye ${NO_VALIDAS_TXT}. Esas se muestran como "no válidas".` }),
         h("li", { text: "Ingreso bruto = precio × unidades. Cargos ML = cargos por venta que descuenta ML (sin envío). Montos en ARS nominales: no compares precios entre meses sin ajustar por inflación." }),
-        h("li", { text: "Fuentes: Mercado Libre (API + reportes históricos desde 2024) y tienda online (exports CSV/XLSX importados). Detalle en la solapa Datos." }),
-        h("li", { text: "SKU = el campo SKU completo, tal cual figura en Mercado Libre o en la tienda. Cada texto distinto es un SKU distinto (ej. \"96 x5 - P A O A4 x 100hjs\" va separado de \"96 - P A O A4 x 100hjs\"). Las unidades son las vendidas de ese SKU, sin convertir packs." }),
+        h("li", { text: "Fuentes: Mercado Libre (API + reportes históricos desde 2024), tienda online (Tienda Nube y el histórico de Prestashop) y mostrador (POS, desde el 23/11/2026). Detalle en la solapa Datos." }),
+        h("li", { text: "SKU = el campo SKU completo, tal cual figura en Mercado Libre, en la tienda o en el POS. Cada texto distinto es un SKU distinto (ej. \"96 x5 - P A O A4 x 100hjs\" va separado de \"96 - P A O A4 x 100hjs\"). Las unidades son las vendidas de ese SKU, sin convertir packs." }),
         h("li", { text: "Ventas = cantidad de órdenes válidas (cada orden puede llevar varias unidades). Unid./venta = unidades ÷ ventas." }),
         h("li", { text: "En el buscador cada coincidencia tiene su casilla: tildá las que quieras o usá \"Tildar todas\" (ej. escribí \"208\" para traer toda la familia)." }),
         h("li", { text: "Corte por defecto: hoy, con el día en curso incluido (a la mañana, los promedios por día y los días sin venta dan más bajos). Para ver solo días completos, usá Rango con hasta = ayer. Las ventas nuevas aparecen solas cada 2 minutos." }),
@@ -1280,6 +1308,7 @@ const FUENTES = {
   reportes_ml: ["Reportes Excel de ML", "Históricos subidos al bucket (desde 2024). Se completan con la API donde se pisan."],
   tienda_online: ["Tienda online (Prestashop)", "Histórico hasta el 31/10/2026: exports de pedidos (CSV o XLSX) importados acá abajo."],
   tiendanube_api: ["Tienda Nube (API)", "Pedidos desde el 1/11/2026, automáticos: entran al instante cuando Tienda Nube avisa y, de respaldo, cada 10 minutos."],
+  pos_mostrador: ["Mostrador (POS)", "Ventas del local desde el 23/11/2026, automáticas: se leen del POS cada 10 minutos. Las anulaciones y devoluciones se descuentan solas."],
   agregado_app: ["Agregado de la app", "Resumen por día y SKU que lee esta app. Se recalcula cada 2 min (últimos 3 días), cada hora los últimos 90 días, todas las madrugadas completo y al importar."],
 };
 const ESTADO_ARCH = {
@@ -1324,7 +1353,40 @@ function cajaTN(data) {
     x.ultimo_error ? h("p", { class: "err", style: "margin:10px 0 0", text: "Último error: " + x.ultimo_error }) : null);
 }
 
+/* ---- Conexión con el POS de mostrador (la lee la función pos-sync de Supabase) ---- */
+const POS_ATRASO_MIN = 30; // minutos sin leer bien para marcar "Atrasada" (lee cada 10)
+const AYUDA_POS = {
+  estado: `Si las ventas del local están entrando. Una función de Supabase (pos-sync) entra al POS y lee las ventas; solo lee, no puede cobrar ni modificar nada. "Atrasada" = más de ${POS_ATRASO_MIN} minutos sin leer bien. "Con error": el detalle aparece abajo.`,
+  ultima: "Fecha y hora de la última lectura del POS que terminó bien. Lee cada 10 minutos los últimos 3 días, y todas las madrugadas repasa los últimos 90.",
+  hoy: "Ventas del mostrador de hoy, sin contar las anuladas ni las devueltas enteras. Abajo, las unidades que quedaron vendidas. Fuente: POS.",
+  total: "Todas las ventas del POS guardadas en la base desde el 23/11/2026, incluidas las anuladas (que no suman en la rotación).",
+  sinSku: "Unidades vendidas en el POS con \"Agregar producto manual\", que no llevan SKU. No suman en la rotación ni en la materia prima. Para que sumen, hay que vender el producto del catálogo.",
+};
+function cajaPOS(data) {
+  const x = Array.isArray(data) ? data[0] : data;
+  if (!x || !x.conectada) {
+    return h("div", {},
+      h("div", { class: "tiles", style: "margin:0" }, tileTN("Estado", tag("off", "neutral", "No conectada"), "Todavía no se pudo leer el POS. Avisale a gerencia.", AYUDA_POS.estado)),
+      x?.ultimo_error ? h("p", { class: "err", style: "margin:10px 0 0", text: "Último error: " + x.ultimo_error }) : null);
+  }
+  const min = x.ultimo_ok_at ? Math.max(0, Math.round((Date.now() - new Date(x.ultimo_ok_at).getTime()) / 60000)) : null;
+  const estado = x.ultimo_error ? tag("stop", "bad", "Con error") : min === null || min > POS_ATRASO_MIN ? tag("off", "warn", "Atrasada") : tag("ok", "good", "Conectada");
+  const sinSku = Number(x.unidades_sin_sku) || 0, pend = Number(x.pendientes) || 0;
+  return h("div", {},
+    h("div", { class: "tiles", style: "margin:0" },
+      tileTN("Estado", estado, pend ? `faltan leer ${nf0.format(pend)} ventas` : "al día", AYUDA_POS.estado),
+      tileTN("Última lectura", min === null ? "–" : `hace ${haceTxt(min)}`, x.ultimo_ok_at ? fDT(x.ultimo_ok_at) : "todavía no corrió", AYUDA_POS.ultima),
+      tileTN("Ventas de hoy", nf0.format(Number(x.ventas_hoy) || 0), `${nf0.format(Number(x.unidades_hoy) || 0)} unidades`, AYUDA_POS.hoy),
+      tileTN("Ventas guardadas", nf0.format(Number(x.ventas_total) || 0), "desde el 23/11/2026", AYUDA_POS.total),
+      tileTN("Unidades sin SKU", nf0.format(sinSku), sinSku ? "productos manuales: no suman" : "todo suma", AYUDA_POS.sinSku)),
+    x.ultimo_error ? h("p", { class: "err", style: "margin:10px 0 0", text: "Último error: " + x.ultimo_error }) : null);
+}
+
 function vistaDatos() {
+  const posBox = h("div", {}, h("p", { class: "sub", style: "padding:10px 0", text: "Cargando…" }));
+  sb.rpc("pos_estado_app").then(
+    ({ data, error }) => posBox.replaceChildren(error ? h("p", { class: "err", text: "No se pudo leer el estado del POS: " + error.message }) : cajaPOS(data)),
+    (e) => posBox.replaceChildren(h("p", { class: "err", text: "No se pudo leer el estado del POS: " + (e?.message || e) })));
   const tnBox = h("div", {}, h("p", { class: "sub", style: "padding:10px 0", text: "Cargando…" }));
   sb.rpc("tn_estado_app").then(
     ({ data, error }) => tnBox.replaceChildren(error ? h("p", { class: "err", text: "No se pudo leer el estado de Tienda Nube: " + error.message }) : cajaTN(data)),
@@ -1359,7 +1421,11 @@ function vistaDatos() {
   const out = [h("div", { class: "card" },
     h("h2", { text: "Tienda Nube: conexión automática" }),
     h("p", { class: "sub", text: "Desde el 1/11/2026 los pedidos de la tienda entran solos. No hay que exportar ni subir nada." }),
-    tnBox)];
+    tnBox),
+  h("div", { class: "card" },
+    h("h2", { text: "Mostrador (POS): conexión automática" }),
+    h("p", { class: "sub", text: "Las ventas del local entran solas cada 10 minutos, desde el 23/11/2026. No hay que exportar ni subir nada." }),
+    posBox)];
   if (state.puedeImportar) {
     const input = h("input", { type: "file", accept: ".csv,.xlsx", multiple: true, class: "hidden", onchange: (e) => subirArchivos([...e.target.files]) });
     const zona = h("div", { class: "drop", tabindex: 0, role: "button", "aria-label": "Elegir archivos para importar", onclick: () => input.click(), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } } },
@@ -1374,7 +1440,7 @@ function vistaDatos() {
       datosUI.log.length ? h("ul", { class: "upl" }, datosUI.log.map((l) => h("li", {}, (ESTADO_ARCH[l.estado] || (() => tag("off", "neutral", "")))(), h("b", { text: l.nombre }), h("span", { class: l.estado === "error" ? "err" : "ink2", text: l.msg })))) : null));
   }
   out.push(
-    h("div", { class: "card" }, h("h2", { text: "Fuentes de datos" }), h("p", { class: "sub", text: "Qué hay cargado de cada origen. La app suma Mercado Libre (API + reportes, sin duplicar), Tienda Nube (API) y el histórico de Prestashop." }), fuentesBox),
+    h("div", { class: "card" }, h("h2", { text: "Fuentes de datos" }), h("p", { class: "sub", text: "Qué hay cargado de cada origen. La app suma Mercado Libre (API + reportes, sin duplicar), Tienda Nube (API), el histórico de Prestashop y el mostrador (POS)." }), fuentesBox),
     h("div", { class: "card" },
       h("div", { class: "card-head" }, h("div", {}, h("h2", { text: "Archivos leídos" }), h("p", { class: "sub", id: "archCount", text: "" })), seg),
       archBox));
@@ -1694,7 +1760,26 @@ const MP = (() => {
     };
   }
 
-  return { normTxt, normSku, num, igualNum, buscarColumnas, parsearProductos, parsearMaterias, factorProducto, esperadoBC, dudosas, arbol, preparar, diff, paraGuardar, ciclos };
+  /** Buscador: a qué materia prima apunta lo que escribió o pegó el usuario. En orden:
+      1) el SKU de una MP tal cual está en el Excel ("339 - P F B 200g A4 x 20hjs - Global", columna sku de MATERIA PRIMA
+         o "SKU MATERIA PRIMA" de BASE GENERAL); 2) su código ("339"); 3) el SKU de un producto de BASE GENERAL
+         (→ su materia prima directa); 4) un texto "código - …" cuyo código existe (el resto no coincide exacto).
+      `codigos`: Set de códigos válidos (MATERIA PRIMA + los que usa BASE GENERAL). null = no apunta a una sola. */
+  function resolverBusqueda(q, materias, codigos, productos) {
+    const raw = String(q ?? "").replace(/\s+/g, " ").trim(), qt = normTxt(raw);
+    if (!qt) return null;
+    const m = materias.find((x) => x.sku && normTxt(x.sku) === qt);
+    if (m) return { codigo: m.codigo, por: "sku_mp" };
+    const qc = normSku(raw);
+    if (codigos.has(qc)) return { codigo: qc, por: "codigo" };
+    const p = productos.find((x) => normTxt(x.sku) === qt);
+    if (p) return p.codigo_mp ? { codigo: p.codigo_mp, por: "producto", sku: p.sku } : { codigo: null, por: "producto_sin_mp", sku: p.sku };
+    const i = raw.indexOf(" - ");
+    if (i > 0) { const pre = normSku(raw.slice(0, i)); if (codigos.has(pre)) return { codigo: pre, por: "codigo_sku" }; }
+    return null;
+  }
+
+  return { normTxt, normSku, num, igualNum, buscarColumnas, parsearProductos, parsearMaterias, factorProducto, esperadoBC, dudosas, arbol, preparar, diff, paraGuardar, ciclos, resolverBusqueda };
 })();
 
 /* ---------- MATERIA PRIMA (pestaña) ----------
@@ -1979,7 +2064,7 @@ async function guardarMP(forzar) {
 }
 
 /* ---- caja "Excel" (estado del agente y de la copia) ---- */
-function pintarExcelBox() { const b = $("#mpExcelBox"); if (b) b.replaceChildren(cajaExcel()); }
+function pintarExcelBox() { const b = $("#mpExcelBox"); if (b) b.replaceChildren(cajaExcel()); repintarBuscadorMP(); }
 function resumenDiff(d) {
   const c = d.cuenta, p = [];
   if (c.sku_nuevo) p.push(`${fN(c.sku_nuevo)} SKU${c.sku_nuevo > 1 ? "s" : ""} nuevo${c.sku_nuevo > 1 ? "s" : ""}`);
@@ -2021,6 +2106,170 @@ function cajaExcel() {
     h("div", { class: "mp-excel" }, h("div", { class: "mp-excel-st" }, st, h("span", { class: "ink2", text: txt })), h("div", { class: "toolbar" }, acciones)),
     h("p", { class: "sub", style: "margin:8px 0 0", text: ultima + ((S.advertencias || []).length ? ` Quedaron ${fN(S.advertencias.length)} avisos en esa copia.` : "") }),
     (S.advertencias || []).length && X.estado !== "ok" ? h("button", { class: "btn sm ghost", style: "margin-top:4px", text: "Ver avisos de la copia guardada", onclick: () => abrirAvisosMP(S.advertencias, `De la copia del ${fDT(S.ultimo_sync_at)}`) }) : null);
+}
+
+/* ---- buscador de materia prima: todos los SKUs de BASE GENERAL que la usan (Excel en vivo) ----
+   Se escribe o pega el código, el SKU de la MP (como está en el Excel) o el SKU de un producto, y lista
+   TODOS los SKUs de BASE GENERAL que la usan (directos + cadena), vendan o no.
+   Fuente: el Excel abierto en esta PC (agente local), releído si la lectura tiene más de MP_CFG.buscador.frescuraSeg.
+   Si no se puede leer (otra PC, celular, Excel o agente cerrados), usa la copia guardada y lo avisa.
+   Para sumar una columna a la lista: agregala en filasBuscadorMP, en COLS de panelBuscadorMP y en exportarBuscadorMP. */
+function fuenteBuscador() {
+  const M = state.mp, X = M.excel, B = M.busca;
+  const vivo = !!X.lectura, key = vivo ? X.lectura : M.arbol;
+  if (B.key !== key) {
+    const productos = vivo ? X.lectura.productos : M.mapeo.productos;
+    const materias = vivo ? X.lectura.materias : M.mapeo.materias;
+    const arbol = vivo ? MP.arbol(productos, materias) : M.arbol;
+    const porCodigo = new Map();
+    for (const a of arbol) { if (!porCodigo.has(a.codigo)) porCodigo.set(a.codigo, []); porCodigo.get(a.codigo).push(a); }
+    Object.assign(B, { key, vivo, productos, materias, porCodigo,
+      matPorCod: new Map(materias.map((m) => [m.codigo, m])),
+      prodPorNorm: new Map(productos.map((p) => [MP.normSku(p.sku), p])),
+      codigos: new Set([...materias.map((m) => m.codigo), ...porCodigo.keys()]) });
+  }
+  return B;
+}
+/** Lo buscado, resuelto a una materia prima (o null). */
+function busquedaMP() {
+  const M = state.mp;
+  if (!M.cargado || !M.mapeo || !MP.normTxt(M.rank.q)) return null;
+  const F = fuenteBuscador(), r = MP.resolverBusqueda(M.rank.q, F.materias, F.codigos, F.productos);
+  return r ? { ...r, F } : null;
+}
+/** Excel en vivo: relee el Excel si la última lectura es vieja. Sin agente o sin Excel, espera reintentoMin (forzar = botón). */
+function asegurarExcelVivo(forzar) {
+  const X = state.mp.excel, B = MP_CFG.buscador;
+  if (esMovil() || ["buscando", "leyendo", "guardando"].includes(X.estado)) return;
+  const edadSeg = X.ts ? (Date.now() - X.ts) / 1000 : Infinity;
+  if (forzar || edadSeg >= (X.estado === "ok" ? B.frescuraSeg : B.reintentoMin * 60)) setTimeout(leerExcelMP, 0);
+}
+/** Repinta la lista del buscador cuando cambia la lectura del Excel, sin perder lo que se está escribiendo. */
+function repintarBuscadorMP() {
+  if (state.tab !== "mp" || state.mp.sel || !state.mp.cargado) return;
+  const p = $("#mpBusca"), r = busquedaMP();
+  if (p && r) p.replaceWith(panelBuscadorMP(r));
+  else if (!!p !== !!r) renderConFoco();
+}
+function renderConFoco() {
+  const a = document.activeElement, enQ = !!a && a.id === "mpQ", pos = enQ ? a.selectionStart : null;
+  render();
+  if (enQ) { const b = $("#mpQ"); if (b) { b.focus(); try { b.setSelectionRange(pos, pos); } catch {} } }
+}
+async function copiarTexto(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch {}
+  try { const ta = h("textarea", { style: "position:fixed;top:0;left:0;opacity:0" }); ta.value = txt; document.body.append(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; }
+  catch { return false; }
+}
+/** SKUs de la MP según la fuente del buscador, con sus ventas a hoy (catálogo de la app). Directos primero, en el orden de BASE GENERAL. */
+function filasBuscadorMP(cod, F) {
+  const C = calcularMP(), hoy = dn(hoyAR());
+  return (F.porCodigo.get(cod) || []).map((a) => {
+    const p = F.prodPorNorm.get(a.sku_norm) || {}, cats = C.catPorNorm.get(a.sku_norm) || [];
+    const v = { unid_30: 0, unid_90: 0, unid_365: 0, ultima_venta: null };
+    for (const c of cats) {
+      v.unid_30 += c.unid_30 || 0; v.unid_90 += c.unid_90 || 0; v.unid_365 += c.unid_365 || 0;
+      if (c.ultima_venta && (!v.ultima_venta || c.ultima_venta > v.ultima_venta)) v.ultima_venta = c.ultima_venta;
+    }
+    const cl = clasificar(v, hoy);
+    return { sku: a.sku, norm: a.sku_norm, nivel: a.nivel, via: a.nivel === 1 ? "Directa" : a.via, fila: p.fila ?? null, tipo: p.tipo || "",
+      ...v, estado: cl.estado, diasSin: cl.diasSin, skuCat: cats.length ? cats[0].sku_base : null, titulo: cats.length ? cats[0].titulo || "" : "" };
+  }).sort((x, y) => (x.nivel === 1 ? 0 : 1) - (y.nivel === 1 ? 0 : 1) || (x.fila ?? 1e9) - (y.fila ?? 1e9) || x.sku.localeCompare(y.sku, "es", { numeric: true }));
+}
+/** Línea de fuente: Excel en vivo / leyendo / copia guardada (con el motivo). */
+function fuenteBuscadorEl(F) {
+  const X = state.mp.excel, S = state.mp.mapeo.sync || {};
+  const leyendo = ["buscando", "leyendo"].includes(X.estado), movil = esMovil();
+  let st, txt;
+  if (leyendo) { st = tag("off", "warn", "Leyendo el Excel…"); txt = F.vivo ? `Mientras, ves la lectura de las ${horaCorta(X.leidoAt)}.` : "Mientras, ves la copia guardada."; }
+  else if (F.vivo) {
+    const fallo = X.estado !== "ok";
+    st = tag(fallo ? "down" : "ok", fallo ? "warn" : "good", "Excel en vivo");
+    txt = `Leído del Excel abierto ("${X.libro}") a las ${horaCorta(X.leidoAt)}${X.equipo ? ` en ${X.equipo}` : ""}.` + (fallo ? ` No se pudo volver a leer: ${X.msg}` : "");
+  } else {
+    st = tag("off", "warn", "Copia guardada");
+    const motivo = movil ? "en el celular no se lee el Excel" : X.estado === "inactivo" ? "todavía no se leyó el Excel"
+      : X.estado === "sin_agente" ? `${X.msg} Abrí calendarios-agente.exe y el "${MP_CFG.libroParcial}" en esta PC` : X.msg;
+    txt = `No es en vivo: ${String(motivo).replace(/\.$/, "")}. Uso la copia del ${fDT(S.ultimo_sync_at)}, que puede no tener los últimos cambios del Excel.`;
+  }
+  return h("div", { class: "mp-busca-src" }, st, h("span", { class: "ink2", text: txt }),
+    movil ? null : h("button", { class: "btn sm", disabled: leyendo, text: F.vivo ? "↻ Releer Excel" : "Leer Excel ahora", onclick: () => asegurarExcelVivo(true) }));
+}
+function panelBuscadorMP(r) {
+  const M = state.mp, F = r.F, cod = r.codigo;
+  const box = h("div", { id: "mpBusca", class: "mp-busca" }, fuenteBuscadorEl(F));
+  if (!cod) {
+    box.append(h("p", { class: "warnmsg", style: "margin:0", text: `"${r.sku}" es un SKU de BASE GENERAL sin "codigo mat prima": no tiene materia prima asociada. Pasáselo a Stock para que lo complete en el Excel.` }));
+    return box;
+  }
+  const C = calcularMP(), m = F.matPorCod.get(cod), filas = filasBuscadorMP(cod, F);
+  const nDir = filas.filter((x) => x.nivel === 1).length, nVen = filas.filter((x) => x.unid_90 > 0).length;
+  // diferencias con la copia guardada (solo si se está leyendo en vivo): el ranking y el consumo usan la copia
+  const enCopia = new Set((C.porCodigo.get(cod) || []).map((a) => a.sku_norm)), enVivo = new Set(filas.map((x) => x.norm));
+  const nuevos = F.vivo ? filas.filter((x) => !enCopia.has(x.norm)).length : 0;
+  const quitados = F.vivo ? [...enCopia].filter((k) => !enVivo.has(k)).length : 0;
+  const nota = r.por === "producto" ? `Pegaste un SKU de producto ("${r.sku}"): su materia prima es la ${cod}. Abajo, todos los SKUs que la usan.`
+    : r.por === "codigo_sku" ? `No encontré ese texto exacto en MATERIA PRIMA: lo tomé por el código ${cod}.`
+    : m ? `SKU de la materia prima: ${m.sku || cod}` : `La ${cod} no está en la hoja MATERIA PRIMA, pero la usan SKUs de BASE GENERAL.`;
+  // acciones
+  const lblCopiar = `Copiar ${nf0.format(filas.length)} SKU${filas.length === 1 ? "" : "s"}`;
+  const bCopiar = h("button", { class: "btn sm", text: lblCopiar, disabled: !filas.length });
+  bCopiar.addEventListener("click", async () => {
+    const ok = await copiarTexto(filas.map((x) => x.sku).join("\n"));
+    bCopiar.textContent = ok ? "✓ Copiados" : "No se pudo copiar"; setTimeout(() => { bCopiar.textContent = lblCopiar; }, 2000);
+  });
+  const conVenta = filas.filter((x) => x.unid_90 > 0 && x.skuCat).sort((a, b) => b.unid_90 - a.unid_90).map((x) => x.skuCat);
+  const MAXSEL = MP_CFG.buscador.maxSelResumen;
+  const acciones = h("div", { class: "toolbar" }, bCopiar,
+    h("button", { class: "btn sm", text: "Excel ↓", disabled: !filas.length, onclick: () => exportarBuscadorMP(cod, filas, F) }),
+    conVenta.length ? h("button", { class: "btn sm", text: `Ver ${conVenta.length > MAXSEL ? `los ${MAXSEL} más vendidos` : `los ${nf0.format(conVenta.length)} con venta`} en Resumen →`,
+      onclick: () => { state.seleccion = [...new Set(conVenta)].slice(0, MAXSEL); state.colorDe.clear(); irA("resumen"); } }) : null,
+    M.materias.has(cod) || C.porCodigo.has(cod) ? h("button", { class: "btn sm primary", text: "Consumo y detalle →", onclick: () => setSelMP(cod) }) : null);
+  box.append(
+    h("div", { class: "mp-busca-head" },
+      h("div", {}, h("h3", {}, h("span", { class: "mpname" }, h("b", { text: cod }), h("span", { class: "nm2", text: m ? descMP(m, cod) : "" }))), h("p", { class: "sub", style: "margin:2px 0 0", text: nota })),
+      acciones),
+    h("div", { class: "tiles" },
+      tileMP("SKUs asociados (BASE GENERAL)", nf0.format(filas.length), F.vivo ? "del Excel en vivo" : "de la copia guardada"),
+      tileMP("Directos", nf0.format(nDir), `con ${cod} en "codigo mat prima"`),
+      tileMP("Por la cadena", nf0.format(filas.length - nDir), filas.length - nDir ? "usan un corte o derivado" : "ninguno"),
+      tileMP("Con venta 90 d", nf0.format(nVen), `de ${nf0.format(filas.length)}`)));
+  if (nuevos || quitados) box.append(h("div", { class: "banner", style: "margin:0" }, tag("up", "warn", ""),
+    ` El Excel tiene ${nuevos ? `${nf0.format(nuevos)} SKU${nuevos === 1 ? "" : "s"} de esta materia prima que la copia guardada todavía no tiene (marcados "nuevo")` : ""}${nuevos && quitados ? " y " : ""}${quitados ? `${nf0.format(quitados)} SKU${quitados === 1 ? "" : "s"} menos que la copia` : ""}. Esta lista está al día; el ranking y el consumo usan la copia hasta que se guarde. ${state.puedeImportar ? "Arriba, en \"Excel maestro\", tocá \"Revisar y guardar cambios\"." : "Avisale a Stock para que la guarde."}`));
+  if (!filas.length) { box.append(h("p", { class: "muted", style: "margin:0", text: `Ningún SKU de BASE GENERAL usa la ${cod}, ni directo ni por la cadena.` })); return box; }
+  const COLS = [["SKU"], ["Vía"], ["Fila BASE GENERAL", 1], ["Tipo producto"], ["Unid. 90 d", 1], ["Última venta", 1], ["Estado"]];
+  const tbody = h("tbody", {}, filas.map((x) => {
+    const tr = h("tr", { class: x.skuCat ? "clic" : null, title: x.skuCat ? "Doble clic: analizar este SKU en Resumen" : "Sin ventas registradas en la app" },
+      h("td", { class: "skucol" }, h("b", { text: x.sku }), F.vivo && !enCopia.has(x.norm) ? h("span", { class: "pill nuevo", title: "Está en el Excel pero todavía no en la copia guardada: no suma en el ranking ni en el consumo hasta que se guarde.", text: "nuevo" }) : null),
+      h("td", { class: "ink2", style: "white-space:nowrap", text: x.via }),
+      h("td", { class: "num", text: x.fila ?? "–" }),
+      h("td", { class: "ink2", text: x.tipo || "–" }),
+      h("td", { class: "num", text: fN(x.unid_90) }),
+      h("td", { class: "num", text: fD(x.ultima_venta) + (x.diasSin > 0 && x.diasSin < 9999 ? ` (${x.diasSin} d)` : "") }),
+      h("td", {}, ESTADOS[x.estado]()));
+    if (x.skuCat) tr.addEventListener("dblclick", () => { state.seleccion = [x.skuCat]; state.colorDe.clear(); irA("resumen"); });
+    return tr;
+  }));
+  box.append(
+    h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, COLS.map(([t, num]) => h("th", { class: num ? "num" : null }, t, ayuda(AYUDA[t]))))), tbody)),
+    h("p", { class: "sub", style: "margin:0", text: `Directos: tienen la ${cod} en "codigo mat prima" de BASE GENERAL. Por la cadena: usan una materia prima que sale de la ${cod} (CODIGO 1/2 o papeles cortados de MATERIA PRIMA). Incluye los que no vendieron. Doble clic en un SKU con ventas para analizarlo en Resumen.` }));
+  return box;
+}
+function exportarBuscadorMP(cod, filas, F) {
+  if (!window.XLSX) { alert("La librería de Excel todavía está cargando. Probá de nuevo en unos segundos."); return; }
+  const X = state.mp.excel, S = state.mp.mapeo.sync || {}, m = F.matPorCod.get(cod);
+  const C = calcularMP(), enCopia = new Set((C.porCodigo.get(cod) || []).map((a) => a.sku_norm));
+  const aoa = [
+    ["Materia prima", `${cod} - ${m ? descMP(m, cod) : "(no está en MATERIA PRIMA)"}`],
+    ["Fuente", F.vivo ? `Excel en vivo ("${X.libro}"), leído ${fDT(X.leidoAt)}${X.equipo ? ` en ${X.equipo}` : ""}` : `Copia guardada del ${fDT(S.ultimo_sync_at)} (no es en vivo)`],
+    ["Ventas a", hoyAR()], [],
+    ["SKU", "Vía", "Fila BASE GENERAL", "Tipo producto", "Unid. 30 d", "Unid. 90 d", "Unid. 12 m", "Última venta", "En la copia guardada"],
+    ...filas.map((x) => [x.sku, x.via, x.fila ?? "", x.tipo, x.unid_30, x.unid_90, x.unid_365, x.ultima_venta || "", !F.vivo || enCopia.has(x.norm) ? "Sí" : "No (nuevo)"]),
+  ];
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = [{ wch: 48 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, ws, "SKUs");
+  XLSX.writeFile(wb, `SKUs_MP_${String(cod).replace(/[^A-Za-z0-9_-]+/g, "_")}_${hoyAR()}.xlsx`);
 }
 
 /* ---- modales ---- */
@@ -2150,14 +2399,17 @@ function vistaMP() {
 function vistaMPRanking() {
   const M = state.mp, C = calcularMP(), R = M.rank, S = M.mapeo.sync || {};
   const sinCopia = !M.mapeo.productos.length;
+  const q = MP.normTxt(R.q);
+  // buscador: si lo buscado apunta a una sola materia prima, se listan todos sus SKUs de BASE GENERAL (Excel en vivo)
+  const busq = q ? busquedaMP() : null;
+  if (busq && !state.refresco.auto) asegurarExcelVivo(); // el refresco automático (cada 2 min) no relee el Excel
   let vis = C.filas;
-  if (R.filtro === "con_consumo") vis = vis.filter((f) => f.u90 > 0);
+  if (q) vis = vis.filter((f) => MP.normTxt(f.codigo).startsWith(q) || MP.normTxt(`${f.codigo} ${f.nombre}`).includes(q) || (f.m && f.m.sku && MP.normTxt(f.m.sku).includes(q))); // al buscar: en todas
+  else if (R.filtro === "con_consumo") vis = vis.filter((f) => f.u90 > 0);
   else if (R.filtro === "raiz") vis = vis.filter((f) => f.raiz && f.u90 > 0);
   else if (R.filtro === "incompletas") vis = vis.filter((f) => f.sinF90 > 0);
   else if (R.filtro === "dudosas") vis = vis.filter((f) => f.modo === "dudoso" && f.u90 > 0);
   else if (R.filtro === "planas") vis = vis.filter((f) => f.modo === "plana");
-  const q = MP.normTxt(R.q);
-  if (q) vis = vis.filter((f) => MP.normTxt(f.codigo).startsWith(q) || MP.normTxt(`${f.codigo} ${f.nombre}`).includes(q));
   const { col, dir } = R.orden;
   const val = (f) => (col === "nombre" ? f.codigo : col === "ultima" ? f.ultima || "" : f[col] ?? -Infinity);
   if (col === "nombre") vis = [...vis].sort((a, b) => a.codigo.localeCompare(b.codigo, "es", { numeric: true }) * dir);
@@ -2195,8 +2447,11 @@ function vistaMPRanking() {
     tr.addEventListener("keydown", (e) => { if (e.key === "Enter") setSelMP(f.codigo); });
     return tr;
   }));
-  const buscador = h("input", { type: "search", id: "mpQ", placeholder: "Buscar materia prima (código o nombre)…", value: R.q, "aria-label": "Buscar materia prima" });
-  buscador.addEventListener("input", (e) => { R.q = e.target.value; clearTimeout(buscador._t); buscador._t = setTimeout(() => { const pos = e.target.selectionStart; render(); const b = $("#mpQ"); if (b) { b.focus(); b.setSelectionRange(pos, pos); } }, 200); });
+  const buscador = h("input", { type: "search", id: "mpQ", placeholder: "Buscar o pegar materia prima: código, SKU (ej. 339 - P F B 200g…) o nombre", value: R.q, "aria-label": "Buscar o pegar materia prima", autocomplete: "off" });
+  const aplicarQ = () => { clearTimeout(buscador._t); renderConFoco(); };
+  buscador.addEventListener("input", (e) => { R.q = e.target.value; clearTimeout(buscador._t); buscador._t = setTimeout(aplicarQ, 200); });
+  buscador.addEventListener("keydown", (e) => { if (e.key === "Enter") aplicarQ(); });
+  const limpiarQ = h("button", { class: "btn sm ghost", text: "✕ Limpiar", title: "Borrar la búsqueda y volver al ranking", onclick: () => { R.q = ""; render(); } });
   const filtroSel = h("select", { "aria-label": "Filtro de materias primas", class: "sel", onchange: (e) => { R.filtro = e.target.value; render(); } },
     [["con_consumo", "Con ventas en 90 d"], ["raiz", "Solo de origen (no salen de otra)"], ["incompletas", "Con SKUs sin factor"], ["dudosas", "Dudosas (revisar el Excel)"], ["planas", "Planas (próximamente)"], ["todas", "Todas"]].map(([v, t]) => { const o = h("option", { value: v, text: t }); if (R.filtro === v) o.selected = true; return o; }));
 
@@ -2208,11 +2463,16 @@ function vistaMPRanking() {
     sinCopia ? vacio("Todavía no hay copia del Excel", state.puedeImportar ? "Abrí el \"ver. octubre\" y calendarios-agente.exe en esta PC, tocá \"Leer Excel de esta PC\" y después \"Revisar y guardar\"." : "Pedile a gerencia que cargue la relación SKU → materia prima desde el Excel.") :
     h("div", { class: "card" },
       h("div", { class: "card-head" },
-        h("div", {}, h("h2", { text: "Ranking de materias primas" }), h("p", { class: "sub", text: `Ventas válidas a hoy, con la cadena completa (un pliego suma las ventas de sus cortes, convertidas). Consumo en materias primas tal cual se compran (1 MP = lo que dice "Unidades por Paquete"); abajo, chico, en su unidad de consumo. "próximamente" = plana (falta la merma); "dudoso" = un dato del Excel no cierra. ${fN(vis.length)} materias primas. Tocá una para ver sus SKUs.` })),
-        h("div", { class: "toolbar" }, buscador, filtroSel)),
-      h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, thead), tbody)),
-      vis.length > MAXF ? h("p", { class: "sub", style: "margin-top:8px", text: `Mostrando ${MAXF} de ${fN(vis.length)}. Usá el buscador para acotar.` }) : null,
-      !vis.length ? h("p", { class: "muted", style: "padding:12px 4px 0", text: "Ninguna materia prima con ese filtro." }) : null),
+        h("div", {}, h("h2", { text: busq ? "Buscador de materia prima" : "Ranking de materias primas" }), h("p", { class: "sub", text: busq
+          ? "Todos los SKUs de BASE GENERAL que usan la materia prima buscada (directos y por la cadena), vendan o no."
+          : `Ventas válidas a hoy, con la cadena completa (un pliego suma las ventas de sus cortes, convertidas). Consumo en materias primas tal cual se compran (1 MP = lo que dice "Unidades por Paquete"); abajo, chico, en su unidad de consumo. "próximamente" = plana (falta la merma); "dudoso" = un dato del Excel no cierra. ` +
+            (q ? `Buscando en todas las materias primas (el filtro no aplica): ${nf0.format(vis.length)} coinciden. Si pegás el código o el SKU exacto de una materia prima, ves todos sus SKUs de BASE GENERAL.`
+              : `${fN(vis.length)} materias primas. Tocá una para ver su consumo, o pegá en el buscador el SKU de una materia prima para ver todos sus SKUs.`) })),
+        h("div", { class: "toolbar" }, buscador, q ? limpiarQ : filtroSel)),
+      busq ? panelBuscadorMP(busq) : [
+        h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, thead), tbody)),
+        vis.length > MAXF ? h("p", { class: "sub", style: "margin-top:8px", text: `Mostrando ${MAXF} de ${fN(vis.length)}. Usá el buscador para acotar.` }) : null,
+        !vis.length ? h("p", { class: "muted", style: "padding:12px 4px 0", text: q ? `Ninguna materia prima coincide con "${R.q.trim()}". Probá con el código (ej. 339) o pegá el SKU tal cual está en el Excel.` : "Ninguna materia prima con ese filtro." }) : null]),
   ];
 }
 function filasHijosMP(cod) {
@@ -2360,31 +2620,32 @@ function exportarMP(cod) {
 const FUNCIONAMIENTO = [
   ["Para qué sirve", [
     "Muestra cuánto y a qué ritmo se vende cada SKU (rotación), para decidir cuándo y cuánto reponer y detectar a tiempo productos frenados o quiebres de stock.",
-    "Suma Mercado Libre y tienda online. Todo lo que ves son ventas válidas salvo que diga \"no válidas\".",
+    "Suma Mercado Libre, tienda online y mostrador. Todo lo que ves son ventas válidas salvo que diga \"no válidas\".",
   ]],
   ["De dónde salen los datos", [
     "• API de Mercado Libre: se sincroniza sola cada 5 minutos.",
     "• Reportes Excel de ML: el histórico desde enero 2024 (cargado una vez). Donde se pisa con la API, manda la API y no se duplica.",
     "• Tienda online desde el 1/11/2026: Tienda Nube, automática. Cada pedido nuevo o que cambia de estado entra al instante (y, de respaldo, cada 10 minutos). El estado de la conexión está en la pestaña Datos.",
     "• Tienda online hasta el 31/10/2026: Prestashop, con los exports de pedidos (CSV o XLSX) que se subieron en la pestaña Datos.",
+    "• Mostrador desde el 23/11/2026: el POS del local, automático. Se lee cada 10 minutos, con el SKU completo de cada producto vendido. Si una venta se corrige, se devuelve o se anula, se descuenta sola. La app solo lee el POS: no le cambia nada.",
     "• La app lee un resumen por día y SKU que se recalcula cada 2 minutos (y al importar un archivo).",
     "• En vivo: la pantalla se actualiza sola cada 2 minutos, sin recargar. Arriba, al lado de la versión, dice la hora de los datos; ↻ trae lo nuevo en el momento. Si estás escribiendo o tenés una ventana abierta, espera a que termines para no moverte nada. Si falla, lo avisa ahí mismo y reintenta solo.",
   ]],
   ["Qué es un SKU acá", [
-    "El campo SKU completo, tal cual está en Mercado Libre o en la tienda (ej. \"208 A - T DYE Global-250ml - AMARILLO\"). Cada texto distinto es un SKU distinto.",
+    "El campo SKU completo, tal cual está en Mercado Libre, en la tienda o en el POS (ej. \"208 A - T DYE Global-250ml - AMARILLO\"). Cada texto distinto es un SKU distinto.",
     "Las unidades son las vendidas de ese SKU, sin convertir packs: 3 ventas de \"96 x5\" son 3 unidades de ese SKU.",
     "Si un mismo producto se cargó con textos distintos (ej. dos variantes del 934), aparece partido: elegí los dos para verlo junto.",
   ]],
   ["Venta válida y no válida", [
-    "Válida: no cancelada, no devuelta, no \"no entregada\" y con el pago acreditado. En tienda, \"Paga al retirar\" cuenta como válida, y en Tienda Nube también el pago pendiente (si después se cancela, se descuenta solo).",
+    "Válida: no cancelada, no devuelta, no \"no entregada\" y con el pago acreditado. En tienda, \"Paga al retirar\" cuenta como válida, y en Tienda Nube también el pago pendiente (si después se cancela, se descuenta solo). En el mostrador, válida es lo que quedó vendido después de devoluciones y anulaciones; lo devuelto cuenta en el día de la venta original.",
     "No válida: cancelada, devuelta, no entregada o con error de pago (en Prestashop, también \"en espera de pago\"). Se muestra aparte y no cuenta para la rotación.",
   ]],
   ["Filtros de arriba", [
     "• Si no elegís ningún SKU, Resumen, Mensual y Diario muestran el total de todos los SKUs juntos (sin reposición, que es por producto).",
     "• SKUs: buscá por cualquier parte del texto o por el título de la publicación. Cada coincidencia tiene una casilla: tildá o destildá las que quieras sin que se cierre la lista, o usá \"Tildar todas\" (ej. escribí \"i s a v\" o \"208\" y traés todos). \"Listo\" o Escape cierra la lista.",
     "• Período: 90 días, 6 meses, 12 meses, todo, o un rango. Por defecto corta HOY, con el día en curso incluido: a la mañana, unidades por día, días sin venta y quiebre estimado dan más bajos/peores. Para ver solo días completos, usá Rango con hasta = ayer.",
-    "• Canal: todos, solo Mercado Libre o solo tienda.",
-    "• Envío: Full (sale del depósito de ML), Colecta, Flex o Acuerdo con el comprador. La tienda no tiene tipo de envío de ML: con un envío elegido, queda afuera.",
+    "• Canal: todos, solo Mercado Libre, solo tienda o solo mostrador.",
+    "• Envío: Full (sale del depósito de ML), Colecta, Flex o Acuerdo con el comprador. La tienda y el mostrador no tienen tipo de envío de ML: con un envío elegido, quedan afuera.",
     "• Precio: solo ventas mayoristas (cobradas con precio por cantidad, escalones de ML) o sin mayoristas. ML marca esas órdenes y solo las aplica a compradores empresa.",
     "• El link del navegador guarda lo que elegiste: si lo compartís, el otro ve lo mismo.",
   ]],
@@ -2400,6 +2661,8 @@ const FUNCIONAMIENTO = [
     "• Consumo en materias primas = unidades vendidas × factor ÷ Unidades por Paquete. El factor (Cant. Unidades Total ÷ Division Cantidad del Padre ÷ Cantidad del Padre en BASE GENERAL y, en cada salto de la cadena, ÷ Dividendo materia prima) da el consumo en la unidad de la materia prima: paquetes, hojas, metros. \"Unidades por Paquete\" (columna L de MATERIA PRIMA) dice cuántas de esas trae 1 materia prima tal cual se compra. Ej.: vender 1 \"15\" = 1 paquete de 20 de la 339; la 339 trae 50 paquetes → 0,02 MP. Al lado, chico, va el consumo en su unidad.",
     "• \"próximamente\": las planas (columna \"es plana\" = 1: resmas y pliegos que se cortan). Al cortarlas hay merma (recortes que se pierden), así que el consumo real es mayor que la suma de los cortes. Se va a mostrar cuando se cargue el % de merma; mientras, ves las hojas sin merma.",
     "• \"dudoso\": la materia prima tiene \"Unidades por Paquete\" vacía o que no es un número, o un SKU de bulto cerrado (\"BC\") que no da 1 materia prima entera. No se muestra el consumo en materias primas (sí en su unidad) y aparece en los avisos del Excel para que Stock lo corrija. El recuadro \"Materias primas dudosas\" las filtra.",
+    "• Buscador: escribí o pegá el código (339), el SKU de la materia prima tal cual está en el Excel (ej. \"339 - P F B 200g A4 x 20hjs - Global\", columna sku de MATERIA PRIMA o \"SKU MATERIA PRIMA\" de BASE GENERAL) o parte del nombre. Si apunta a una sola materia prima, aparecen TODOS los SKUs de BASE GENERAL que la usan, vendan o no: los directos (\"codigo mat prima\") y los de la cadena (cortes y derivados), con su fila del Excel y sus ventas. Botones: copiar la lista, bajarla a Excel, verla en Resumen o ir al consumo. Si pegás el SKU de un producto, te muestra los de su materia prima. Mientras buscás, el filtro de la derecha no aplica: busca en todas.",
+    "• El buscador lee el Excel EN VIVO: en la PC que tiene abiertos el \"ver. octubre\" y calendarios-agente.exe, lo vuelve a leer si la última lectura tiene más de 1 minuto (o con \"↻ Releer Excel\"). Si no puede (otra PC, celular, Excel o agente cerrados), usa la copia guardada y lo dice arriba de la lista, con su fecha. Si el Excel tiene SKUs que la copia todavía no tiene, los marca \"nuevo\": el ranking y el consumo los suman recién cuando se guarda la copia.",
     "• El ranking es a hoy (30 y 90 días) y no depende del período ni del canal de arriba. Tocá una materia prima para ver el detalle: consumo por mes, de qué sale, qué alimenta y sus SKUs con el consumo de cada uno. \"Ver estos SKUs en Resumen\" los lleva al análisis de siempre (ahí sí valen los filtros).",
     "• \"SKUs vendidos sin materia prima\" lista lo que no se puede convertir (falta en el Excel o le falta un dato). Copiá la lista y pasásela a Stock para completar el Excel.",
     "• Una ⚠ en el consumo indica SKUs vendidos sin factor: su consumo no se suma hasta corregir el Excel.",
@@ -2423,6 +2686,7 @@ const FUNCIONAMIENTO = [
   ]],
   ["Pestaña Datos", [
     "Arriba, el estado de la conexión con Tienda Nube: si está conectada, cuándo sincronizó por última vez y si los avisos instantáneos están activos. Si dice \"Atrasada\" o \"Con error\", avisale a gerencia o cargá un ticket.",
+    "Abajo, lo mismo para el mostrador (POS): estado, última lectura, ventas de hoy y unidades vendidas sin SKU (productos manuales), que no suman en la rotación.",
     "Después: qué hay cargado de cada fuente, la lista de archivos leídos con su estado y la importación del histórico de Prestashop.",
     "Importar (solo Prestashop, hasta el 31/10/2026): arrastrá el export de pedidos (CSV o XLSX) y esperá el \"Listo\". Si un archivo se pisa con otro, los pedidos se actualizan; no se duplican. Solo usuarios con permiso de importación. Las ventas de Tienda Nube no se suben: entran solas.",
   ]],
@@ -2435,6 +2699,8 @@ const FUNCIONAMIENTO = [
     "El botón Excel descarga Resumen, Mensual y Diario de los SKUs, período y canal que estés mirando.",
   ]],
   ["Límites conocidos", [
+    "• El mostrador tiene datos desde el 23/11/2026 (y completos desde el 27/11). Hasta fines de febrero de 2027, sus promedios de 90 días dan más bajos de lo real: para el mostrador mirá los de 30 días, confiables desde el 27/12.",
+    "• Lo que se vende en el POS con \"Agregar producto manual\" no tiene SKU y no suma.",
     "• Los kits (ej. \"208 4colores\") cuentan como un SKU propio: todavía no descuentan las botellas sueltas que llevan adentro.",
     "• Montos en pesos nominales: no compares precios de meses lejanos sin ajustar por inflación.",
     "• Mercado Libre informa algunas cancelaciones o devoluciones semanas después: los números de los últimos días pueden ajustarse.",
@@ -2939,7 +3205,7 @@ $("#btnLogout").addEventListener("click", salir);
 $("#btnExport").addEventListener("click", () => (state.tab === "mp" && state.mp.sel ? exportarMP(state.mp.sel) : exportar()));
 $("#btnAyuda").addEventListener("click", mostrarFuncionamiento);
 $("#btnRefrescar").addEventListener("click", () => refrescar({ manual: true }));
-$("#freshHelp").append(ayuda("Hora del último recálculo de la base que lee la app. Las ventas de Mercado Libre entran cada 5 min y las de Tienda Nube al instante (o cada 10 min); la base se recalcula cada 2 min. La pantalla se actualiza sola cada 2 min, sin recargar; si estás escribiendo o tenés una ventana abierta, espera a que termines. ↻ trae lo nuevo en el momento. Si aparece ⚠, no se pudo actualizar: los números son los de la hora indicada y reintenta solo."));
+$("#freshHelp").append(ayuda("Hora del último recálculo de la base que lee la app. Las ventas de Mercado Libre entran cada 5 min y las de Tienda Nube al instante (o cada 10 min) y las del mostrador cada 10 min; la base se recalcula cada 2 min. La pantalla se actualiza sola cada 2 min, sin recargar; si estás escribiendo o tenés una ventana abierta, espera a que termines. ↻ trae lo nuevo en el momento. Si aparece ⚠, no se pudo actualizar: los números son los de la hora indicada y reintenta solo."));
 $("#versionTxt").textContent = "versión " + APP.version;
 $("#btnClear").addEventListener("click", () => { state.seleccion = []; state.colorDe.clear(); render(); });
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) irA(b.dataset.tab); });
