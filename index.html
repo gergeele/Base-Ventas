@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rotación · Gráfica Límite</title>
+<title>BASE DE VENTAS · Gráfica Límite</title>
 <meta name="robots" content="noindex, nofollow">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -146,6 +146,28 @@ thead th.wrap { white-space: normal; min-width: 110px; max-width: 200px; }
 .picker-list .pk { min-width: 0; display: grid; }
 .picker-list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 
+.picker-list button.pick-opt:disabled { cursor: default; opacity: .6; }
+.pick-head b { color: var(--ink); }
+.pick-head ~ .pick-head { margin-top: 6px; border-top: 1px solid var(--grid); }
+
+/* Desplegables con casillas (Canal, Envío, Precio) */
+.fmulti { position: relative; }
+.fmulti > button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); font-size: 13px; cursor: pointer; max-width: 260px; }
+.fmulti > button:hover { background: var(--surface-2); }
+.fmulti > button .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmulti > button::after { content: "▾"; color: var(--muted); font-size: 11px; }
+.fmulti > button.on { border-color: var(--accent); background: var(--accent-wash); font-weight: 600; }
+.fmulti > button.nada { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.fmulti > button:focus-visible, .fmulti-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fmulti-list { position: absolute; top: calc(100% + 4px); left: 0; z-index: 31; width: 290px; max-width: calc(100vw - 16px); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); padding: 4px; }
+.fmulti-list .op { display: flex; align-items: center; border-radius: 6px; }
+.fmulti-list .op:hover { background: var(--surface-2); }
+.fmulti-list .op.todos { border-bottom: 1px solid var(--grid); border-radius: 6px 6px 0 0; margin-bottom: 4px; font-weight: 650; }
+.fmulti-list label { flex: 1; display: flex; gap: 8px; align-items: center; padding: 7px 8px; cursor: pointer; font-size: 13px; }
+.fmulti-list input { width: 15px; height: 15px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.fmulti-list .solo { border: 0; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+.fmulti-list .solo:hover { background: var(--accent-wash); }
+
 main { max-width: 1280px; margin: 0 auto; padding: 16px; transition: opacity .15s; }
 main.loading { opacity: .5; pointer-events: none; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
@@ -212,7 +234,8 @@ ul.defs { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
 .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 #tt { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 8px 10px; font-size: 12px; min-width: 150px; }
 #tt .h { color: var(--ink-2); font-weight: 600; margin-bottom: 4px; }
-#tt .r { display: grid; grid-template-columns: 12px auto 1fr; gap: 6px; align-items: center; }
+#tt .r { display: grid; grid-template-columns: 12px auto 1fr auto; gap: 6px; align-items: center; }
+#tt .r em { font-style: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
 #tt .r i { height: 2px; border-radius: 1px; }
 #tt .r b { font-variant-numeric: tabular-nums; }
 #tt .r span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
@@ -289,6 +312,24 @@ select.sel { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--axis)
 .mp-busca-head h3 { margin: 0; font-size: 17px; }
 .mp-busca .tiles { margin-bottom: 0; }
 .pill.nuevo { color: var(--accent); margin-left: 6px; }
+/* estado de las publicaciones de Mercado Libre */
+.pubs { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; margin-bottom: 12px; border-left: 3px solid var(--axis); }
+.pubs.warn { border-left-color: var(--warn); } .pubs.bad { border-left-color: var(--bad); }
+.pubs > span { flex: 1; min-width: 240px; } .pubs b { color: var(--ink); }
+.pausa { color: var(--warn); flex: none; display: inline-flex; } .pausa svg { width: 12px; height: 12px; } .pausa.bad { color: var(--bad); }
+#tt .pub { border-top: 1px solid var(--grid); margin-top: 4px; padding-top: 4px; width: 0; min-width: 100%; color: var(--ink-2); }
+#tt .pub b { color: var(--ink); }
+/* ventas por día en materia prima */
+.card-head > .ctl { flex-basis: 100%; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.ctl .flabel { margin-right: 6px; }
+.ctl > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 0; }
+.seg button:disabled { opacity: .45; cursor: default; }
+.mp-hint { display: flex; gap: 10px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.mp-hint > div { flex: 1; min-width: 240px; }
+.mp-hint p { margin: 0; }
+.seccion { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin: 24px 0 8px; }
+td .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
 tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 @media (max-width: 720px) {
@@ -300,7 +341,7 @@ tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; 
   .picker input { width: 100%; }
   .tile .v { font-size: 22px; }
 }
-@media print { header.top { position: static; } .btn, .picker { display: none !important; } }
+@media print { header.top { position: static; } .btn, .picker, .fmulti-list { display: none !important; } }
 </style>
 </head>
 <body>
@@ -308,7 +349,7 @@ tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; 
 <!-- ===================== LOGIN ===================== -->
 <section id="login" class="hidden">
   <form class="login-card" id="loginForm" autocomplete="on">
-    <h1>Rotación de ventas</h1>
+    <h1>BASE DE VENTAS</h1>
     <p>Gráfica Límite · ingresá con tu usuario</p>
     <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required></div>
     <div class="field"><label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required></div>
@@ -321,7 +362,7 @@ tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; 
 <section id="app" class="hidden">
   <header class="top">
     <div class="top-band"><div class="top-row">
-      <div class="brand"><b>📈 Rotación de ventas — Gráfica Límite</b><small><span id="versionTxt">versión —</span> · <span id="freshness"></span> <button type="button" class="refresh-btn" id="btnRefrescar" title="Traer las ventas nuevas ahora" aria-label="Actualizar datos ahora"><span>↻</span></button><span id="freshHelp"></span></small></div>
+      <div class="brand"><b>📈 BASE DE VENTAS — Gráfica Límite</b><small><span id="versionTxt">versión —</span> · <span id="freshness"></span> <button type="button" class="refresh-btn" id="btnRefrescar" title="Traer las ventas nuevas ahora" aria-label="Actualizar datos ahora"><span>↻</span></button><span id="freshHelp"></span></small></div>
       <nav class="tabs" role="tablist" id="tabs">
         <button role="tab" data-tab="inicio">Inicio</button>
         <button role="tab" data-tab="mp">Materia prima</button>
@@ -339,7 +380,7 @@ tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; 
     </div></div>
     <div class="filters" id="filters">
       <div class="fgroup">
-        <span class="flabel">SKUs</span>
+        <span class="flabel" id="pickLabel">SKUs</span>
         <div class="picker">
           <input id="pickInput" type="search" placeholder="Agregar SKU (número o nombre)…" autocomplete="off" aria-label="Agregar SKU">
           <div class="picker-list hidden" id="pickList" role="listbox"></div>
@@ -357,30 +398,15 @@ tr.clic:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; 
       </div>
       <div class="fgroup">
         <span class="flabel">Canal</span>
-        <select id="fCanal" aria-label="Canal">
-          <option value="todos">Todos</option>
-          <option value="mercadolibre">Mercado Libre</option>
-          <option value="tienda_online">Tienda online</option>
-          <option value="mostrador">Mostrador</option>
-        </select>
+        <div class="fmulti" data-filtro="canal"></div>
       </div>
       <div class="fgroup">
         <span class="flabel">Envío</span>
-        <select id="fEnvio" aria-label="Tipo de envío">
-          <option value="todos">Todos</option>
-          <option value="full">Full</option>
-          <option value="colecta">Colecta</option>
-          <option value="flex">Flex</option>
-          <option value="acuerdo">Acuerdo con el comprador</option>
-        </select>
+        <div class="fmulti" data-filtro="envio"></div>
       </div>
       <div class="fgroup">
         <span class="flabel">Precio</span>
-        <select id="fMayorista" aria-label="Tipo de precio">
-          <option value="todos">Todos</option>
-          <option value="si">Solo mayorista</option>
-          <option value="no">Sin mayorista</option>
-        </select>
+        <div class="fmulti" data-filtro="precio"></div>
       </div>
       <div class="chips chips-row" id="chips"></div>
     </div>
@@ -446,12 +472,13 @@ const ICON = {
   up: '<svg viewBox="0 0 12 12"><path d="M6 2l4.5 6h-9z" fill="currentColor"/></svg>',
   stop: '<svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/></svg>',
   ok: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg>',
+  pausa: '<svg viewBox="0 0 12 12"><rect x="2" y="1.5" width="3" height="9" rx="1" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="1" fill="currentColor"/></svg>',
   off: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
 };
 function tag(kind, cls, label) { const t = h("span", { class: "tag " + cls }); t.innerHTML = ICON[kind]; t.append(document.createTextNode(label)); return t; }
 
 /* ===================== Config de la app (un solo lugar para tocar) ===================== */
-const APP = { id: "grafica-rotacion", nombre: "Rotación de ventas", version: "2026-12-16.1" };
+const APP = { id: "grafica-rotacion", nombre: "BASE DE VENTAS", version: "2026-12-17.1" }; // id: no cambiarlo (los tickets viejos quedan con ese origen)
 const UMBRALES = {
   frenadoDias: 14,   // días sin vender (habiendo vendido en 90 d) para marcar "Frenado"
   caida: -0.30,      // velocidad 30 d vs 90 d para "En caída"
@@ -459,6 +486,22 @@ const UMBRALES = {
   minUnid90: 10,     // mínimo de unidades en 90 d para opinar de tendencia
   rachaDias: 3,      // días seguidos sin venta para marcar un "corte"
 };
+/* Filtros de arriba con casillas (Canal, Envío, Precio). Se puede tildar cualquier combinación.
+   Para sumar una opción: agregala en opciones [valor, texto, texto corto]. `de` dice qué valor tiene cada fila de ventas;
+   `param` es el nombre en el link. Con todo tildado no se filtra nada (entra también lo que no esté en la lista). */
+const ENVIOS_ML = ["full", "colecta", "flex", "acuerdo"];
+const FILTROS = {
+  canal: { etiqueta: "Canal", param: "canal", de: (f) => f.canal,
+    opciones: [["mercadolibre", "Mercado Libre"], ["tienda_online", "Tienda online"], ["mostrador", "Mostrador"]] },
+  envio: { etiqueta: "Envío", param: "envio", de: (f) => (f.canal !== "mercadolibre" ? "sin_ml" : ENVIOS_ML.includes(f.lg) ? f.lg : "otro"),
+    opciones: [["full", "Full"], ["colecta", "Colecta"], ["flex", "Flex"], ["acuerdo", "Acuerdo con el comprador", "Acuerdo"],
+      ["otro", "Otro o sin dato (ML)", "Otro ML"], ["sin_ml", "Tienda y mostrador (sin envío de ML)", "Tienda y mostrador"]] },
+  precio: { etiqueta: "Precio", param: "may", de: (f) => (f.may ? "si" : "no"),
+    opciones: [["si", "Mayorista"], ["no", "Sin mayorista"]] },
+};
+/* Estado de las publicaciones de ML (pausadas) en los gráficos por día. Lo da la función rot_publicaciones de la base. */
+const PUBS_CFG = { renovarMin: 10, reintentoSeg: 60, link: (id) => "https://articulo.mercadolibre.com.ar/" + String(id).replace("MLA", "MLA-") };
+const LOTES_DATOS = 6; // pedidos en paralelo al traer la historia diaria de varios SKUs
 /* Refresco en vivo: la pantalla se actualiza sola, sin recargar.
    Origen: ML entra cada 5 min (ml-mcp-sync-ventas), Tienda Nube al instante / cada 10 min,
    mostrador cada 10 min (pos-sync),
@@ -596,6 +639,25 @@ Object.assign(AYUDA, {
   "Fila BASE GENERAL": "Número de fila del SKU en la hoja BASE GENERAL del Excel, para encontrarlo rápido.",
   "Tipo producto": "Columna \"Tipo Producto\" de BASE GENERAL (ej. Multiplicador, Elaborado, Materia prima). Vacía si el Excel no la tiene cargada.",
 });
+// Publicaciones de Mercado Libre
+Object.assign(AYUDA, {
+  "Publicaciones pausadas": "Cuántas publicaciones de Mercado Libre de estos SKUs están pausadas. En el gráfico es la tira \"⏸ ML\" de abajo de las barras: cuanto más llena, más publicaciones pausadas ese día; roja = todas. Gris = todas activas. Fuente: el estado de cada publicación que se lee de Mercado Libre todas las mañanas (desde el 02/11/2026), más lo que se pausa o reactiva desde la app de Promos, con su hora. Si alguien pausa directo en Mercado Libre, aparece al día siguiente. La tienda online y el mostrador no tienen este dato.",
+  "Pub. ML pausadas": "Publicaciones de Mercado Libre pausadas ese día / total de publicaciones de estos SKUs (activas + pausadas). Sin dato antes del 02/11/2026. Una publicación con variaciones cuenta una vez.",
+  "Motivo": "Sin stock: Mercado Libre la pausó (o quedaría pausada) porque no tiene unidades cargadas. Con stock: tiene unidades cargadas, así que la pausó alguien a mano (o Mercado Libre por otro motivo) y no se reactiva sola al cargar stock.",
+});
+// Ventas por día en materia prima (pestaña Materia prima, gráfico de arriba)
+Object.assign(AYUDA, {
+  "Vendido en el período": "Suma de las ventas válidas de los SKUs que usan lo que elegiste, pasadas a la medida elegida. En materias primas = unidades vendidas × factor ÷ \"Unidades por Paquete\" (1 MP = tal cual se compra, ej. 1 bulto de 1.000 calendarios). Respeta Período, Canal, Envío y Precio de arriba. Ventas: las mismas de la pestaña Diario. Relación SKU → materia prima: copia del Excel (BASE GENERAL y MATERIA PRIMA).",
+  "Promedio por día del período": "Vendido en el período ÷ días del período (contando hoy y los días sin venta).",
+  "Ritmo de los últimos 30 días": "Vendido en los últimos 30 días hasta el corte ÷ 30, con los filtros de arriba. No depende del período elegido. Abajo: a cuánto equivale por mes y la diferencia contra el promedio de 90 días.",
+  "Unidades de SKU vendidas": "Cantidad de SKUs vendidos tal cual (un \"x5\" cuenta 1), sin pasar a materia prima: el mismo número que da la pestaña Diario con esos SKUs. Si un SKU está en dos de las materias primas elegidas, acá se cuenta una sola vez.",
+  "Medir en": "Materias primas: tal cual se compran (ej. bultos de 1.000). Unidad de consumo: lo mismo en la unidad del Excel (ej. calendarios, hojas, metros). SKUs vendidos: las unidades sin convertir, igual que en Diario. Las planas y las dudosas no se pueden medir en materias primas: para esas usá la unidad de consumo.",
+  "Apilar por": "Materia prima: un color por cada cosa que elegiste. SKU: un color por cada SKU vendido (los 7 que más pesan + \"Otros\").",
+  "% del total": "Parte del total del período que explica cada fila.",
+  "Por día (30 d)": "Vendido en los últimos 30 días hasta el corte ÷ 30, en la medida elegida.",
+  "SKUs con venta": "SKUs asociados que vendieron en el período (con los filtros de arriba) / total de SKUs asociados con historia de ventas.",
+  "Unid. de SKU": "Unidades de SKU vendidas tal cual, sin pasar a materia prima.",
+});
 // el ranking de materias primas rotula las columnas con "(MP)": misma ayuda
 for (const k of ["Consumo 30 d", "Consumo/día 30 d", "Consumo 90 d"]) AYUDA[k + " (MP)"] = AYUDA[k];
 function ayuda(texto) {
@@ -642,32 +704,38 @@ const state = {
   pres: [], presMap: new Map(), presPorBase: new Map(), // presentaciones (sku_codigo)
   puedeImportar: false,
   seleccion: [], colorDe: new Map(),
-  periodo: "12m", desde: null, hasta: null, canal: "todos", envio: "todos", mayorista: "todos",
+  periodo: "12m", desde: null, hasta: null,
+  filtros: Object.fromEntries(Object.entries(FILTROS).map(([k, F]) => [k, new Set(F.opciones.map((o) => o[0]))])), // casillas tildadas; arranca todo tildado
   tab: "inicio",
   home: { filtro: "activos", q: "", orden: { col: "unid_30", dir: -1 } },
   cache: new Map(), // sku_base -> filas diarias
   refresco: { datosAl: null, ultimoOk: 0, ultimoIntento: 0, ultimoLargo: 0, enCurso: false, error: null, auto: false, pintarPendiente: false },
+  // publicaciones de ML: sku -> { cambios: [[item, fecha, estado]], hoy: [...] }; total = toda la cuenta [[fecha, publicaciones, pausadas]]
+  pubs: { mapa: new Map(), total: null, desde: null, leido: null, ts: 0, error: null, errorTs: 0, falta: false },
   // Materia prima (pestaña "mp")
   mp: {
     cargado: false, cargando: false, error: null, arbol: [], mapeo: null, materias: new Map(), prodPorNorm: new Map(), calc: null,
     sel: null,                                          // código de la MP abierta en el detalle
     rank: { q: "", filtro: "con_consumo", orden: { col: "u90", dir: -1 } },
     det: { sinVenta: false },
+    dia: { items: [], colorDe: new Map(), medida: null, apilar: null, error: null }, // ventas por día: "m:código" y "s:SKU"; medida/apilar null = automático
     mensual: new Map(),                                 // código -> { filas | cargando | error }
     excel: { estado: "inactivo", msg: "", ts: 0, libro: null, equipo: null, leidoAt: null, lectura: null, diff: null, columnas: null },
     busca: { key: null },                               // buscador: índices de la fuente (Excel en vivo o copia), se rearman si cambia
   },
 };
 
-function colorSku(sku) {
-  if (!state.colorDe.has(sku)) {
-    const usados = new Set([...state.colorDe.entries()].filter(([k]) => state.seleccion.includes(k)).map(([, v]) => v));
+/** Color fijo por clave mientras esté elegida (no cambia al sumar o sacar otras). */
+function colorDeClave(mapa, elegidas, k) {
+  if (!mapa.has(k)) {
+    const usados = new Set([...mapa.entries()].filter(([x]) => elegidas.includes(x)).map(([, v]) => v));
     let slot = 0; while (usados.has(slot) && slot < SLOTS) slot++;
-    state.colorDe.set(sku, slot < SLOTS ? slot : -1);
+    mapa.set(k, slot < SLOTS ? slot : -1);
   }
-  const slot = state.colorDe.get(sku);
+  const slot = mapa.get(k);
   return slot >= 0 ? `var(--s${slot + 1})` : "var(--s-otros)";
 }
+const colorSku = (sku) => colorDeClave(state.colorDe, state.seleccion, sku);
 const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // SKU = el campo SKU completo, tal cual (ej. "208 A - T DYE Global-250ml - AMARILLO").
 const codeOf = (k) => k;
@@ -690,10 +758,16 @@ function leerHash() {
   if (p.get("p")) state.periodo = p.get("p");
   if (p.get("desde")) state.desde = p.get("desde");
   if (p.get("hasta")) state.hasta = p.get("hasta");
-  if (p.get("canal")) state.canal = p.get("canal");
-  if (p.get("envio")) state.envio = p.get("envio");
-  if (p.get("may")) state.mayorista = p.get("may");
+  for (const [k, F] of Object.entries(FILTROS)) { // ej. canal=mercadolibre,mostrador (los links viejos, con uno solo, siguen andando)
+    const v = p.get(F.param); if (!v) continue;
+    const validas = v.split(",").filter((x) => F.opciones.some((o) => o[0] === x));
+    if (validas.length || v === "ninguno") state.filtros[k] = new Set(validas);
+  }
   if (p.get("mp")) state.mp.sel = p.get("mp");
+  const D = state.mp.dia;
+  if (p.get("mpd")) D.items = [...new Set(p.get("mpd").split("|").filter((x) => /^[ms]:./.test(x)))];
+  if (["mp", "uni", "sku"].includes(p.get("mpu"))) D.medida = p.get("mpu");
+  if (["mp", "sku"].includes(p.get("mpa"))) D.apilar = p.get("mpa");
 }
 function escribirHash() {
   const p = new URLSearchParams();
@@ -701,11 +775,80 @@ function escribirHash() {
   if (state.seleccion.length) p.set("skus", state.seleccion.join("|"));
   p.set("p", state.periodo);
   if (state.periodo === "custom") { if (state.desde) p.set("desde", state.desde); if (state.hasta) p.set("hasta", state.hasta); }
-  if (state.canal !== "todos") p.set("canal", state.canal);
-  if (state.envio !== "todos") p.set("envio", state.envio);
-  if (state.mayorista !== "todos") p.set("may", state.mayorista);
-  if (state.tab === "mp" && state.mp.sel) p.set("mp", state.mp.sel);
+  for (const [k, F] of Object.entries(FILTROS)) if (!filtroCompleto(k)) p.set(F.param, [...state.filtros[k]].join(",") || "ninguno");
+  if (state.tab === "mp") {
+    const D = state.mp.dia;
+    if (state.mp.sel) p.set("mp", state.mp.sel);
+    if (D.items.length) p.set("mpd", D.items.join("|"));
+    if (D.medida) p.set("mpu", D.medida);
+    if (D.apilar) p.set("mpa", D.apilar);
+  }
   history.replaceState(null, "", "#" + p.toString());
+}
+
+/* ===================== Filtros con casillas (Canal, Envío, Precio) ===================== */
+const filtroCompleto = (k) => state.filtros[k].size === FILTROS[k].opciones.length;
+/** Filtros sin ninguna casilla tildada (no hay nada para mostrar). */
+const filtrosVacios = () => Object.keys(FILTROS).filter((k) => !state.filtros[k].size);
+const hayFiltros = () => Object.keys(FILTROS).some((k) => !filtroCompleto(k));
+function tildarTodo(k) { state.filtros[k] = new Set(FILTROS[k].opciones.map((o) => o[0])); }
+/** Función que dice si una fila de ventas pasa los filtros tildados. */
+function filtroFilas() {
+  const act = Object.keys(FILTROS).filter((k) => !filtroCompleto(k)).map((k) => [FILTROS[k].de, state.filtros[k]]);
+  return (f) => act.every(([de, set]) => set.has(de(f)));
+}
+/** Texto de lo tildado. largo = nombres completos (para el Excel y los tickets). */
+function textoFiltro(k, largo) {
+  const F = FILTROS[k], sel = F.opciones.filter((o) => state.filtros[k].has(o[0]));
+  if (filtroCompleto(k)) return "Todos";
+  if (!sel.length) return "Ninguno";
+  return largo || sel.length <= 2 ? sel.map((o) => (largo ? o[1] : o[2] || o[1])).join(" + ") : `${sel.length} de ${F.opciones.length}`;
+}
+/** Aviso cuando los filtros no dejan nada para mostrar. */
+function vacioPorFiltros(de) {
+  const v = filtrosVacios(), quitar = h("button", { class: "btn primary", text: "Tildar todo", onclick: () => { Object.keys(FILTROS).forEach(tildarTodo); render(); } });
+  if (v.length) return vacio(`No hay nada tildado en ${v.map((k) => FILTROS[k].etiqueta).join(" ni en ")}`, "Tildá al menos una opción en ese desplegable.", quitar);
+  return vacio("Sin ventas", `No hay ventas para ${de} con lo que está tildado en Canal, Envío y Precio.`, hayFiltros() ? quitar : null);
+}
+function cerrarFiltros(salvo) {
+  for (const l of document.querySelectorAll(".fmulti-list:not(.hidden)")) if (!salvo || !salvo.contains(l)) { l.classList.add("hidden"); l.previousElementSibling.setAttribute("aria-expanded", "false"); }
+}
+function initFiltros() {
+  for (const caja of document.querySelectorAll(".fmulti")) {
+    const k = caja.dataset.filtro, F = FILTROS[k];
+    const btn = h("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false" }, h("span", { class: "t" }));
+    const lista = h("div", { class: "fmulti-list hidden", role: "group", "aria-label": F.etiqueta });
+    const casilla = (val, texto, onchange) => h("label", {}, h("input", { type: "checkbox", "data-v": val, onchange }), texto);
+    lista.append(h("div", { class: "op todos" }, casilla("*", "Todos", (e) => { if (e.target.checked) tildarTodo(k); else state.filtros[k] = new Set(); render(); })));
+    for (const [val, texto] of F.opciones) lista.append(h("div", { class: "op" },
+      casilla(val, texto, (e) => { const set = new Set(state.filtros[k]); if (e.target.checked) set.add(val); else set.delete(val); state.filtros[k] = set; render(); }),
+      h("button", { type: "button", class: "solo", text: "solo este", "aria-label": `Dejar solo ${texto}`, onclick: () => { state.filtros[k] = new Set([val]); render(); } })));
+    btn.addEventListener("click", () => {
+      const abrir = lista.classList.contains("hidden"); cerrarFiltros();
+      if (!abrir) return;
+      lista.style.left = "0px"; lista.classList.remove("hidden"); btn.setAttribute("aria-expanded", "true");
+      const q = lista.getBoundingClientRect(); // que no se salga de la pantalla (celular)
+      if (q.right > innerWidth - 8) lista.style.left = Math.max(8 - q.left, innerWidth - 8 - q.right) + "px";
+    });
+    caja.append(btn, lista);
+  }
+  document.addEventListener("pointerdown", (e) => cerrarFiltros(e.target.closest(".fmulti")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const l = document.querySelector(".fmulti-list:not(.hidden)"); if (l) { cerrarFiltros(); l.previousElementSibling.focus(); }
+  });
+}
+/** Pone al día el texto de cada desplegable y sus casillas. */
+function pintarFiltros() {
+  for (const caja of document.querySelectorAll(".fmulti")) {
+    const k = caja.dataset.filtro, btn = caja.firstElementChild, set = state.filtros[k], todo = filtroCompleto(k);
+    btn.firstElementChild.textContent = textoFiltro(k);
+    btn.title = `${FILTROS[k].etiqueta}: ${textoFiltro(k, true)}`; btn.setAttribute("aria-label", btn.title);
+    btn.classList.toggle("on", !todo && set.size > 0); btn.classList.toggle("nada", !set.size);
+    for (const i of caja.querySelectorAll("input")) {
+      if (i.dataset.v === "*") { i.checked = todo; i.indeterminate = !todo && set.size > 0; } else i.checked = set.has(i.dataset.v);
+    }
+  }
 }
 
 /* ===================== Datos ===================== */
@@ -765,16 +908,25 @@ async function traerDiario(claves, desde) {
   }
   const skus = claves.filter((k) => k !== TODOS);
   if (skus.length) {
-    const filas = await rpcTodo("rot_diario_det", { p_skus: skus }, desde ? (q) => q.gte("fecha", desde) : null);
+    // orden completo: las páginas de 1000 filas no se pisan ni saltean. La historia entera se pide en lotes a la vez.
+    const orden = (q) => { for (const c of ["fecha", "sku", "canal", "logistica", "mayorista"]) q = q.order(c); return q; };
+    const n = desde ? 1 : Math.min(LOTES_DATOS, skus.length), lotes = Array.from({ length: n }, (_, i) => skus.filter((_, j) => j % n === i));
+    const filas = (await Promise.all(lotes.map((l) => rpcTodo("rot_diario_det", { p_skus: l }, (q) => orden(desde ? q.gte("fecha", desde) : q))))).flat();
     for (const k of skus) out.set(k, []);
     for (const f of filas) { if (!out.has(f.sku)) out.set(f.sku, []); out.get(f.sku).push(filaDia(f, f.sku)); }
   }
   return out;
 }
+const enVuelo = new Map(); // clave -> promesa del pedido en curso (si tildás varias seguidas, no se pide dos veces lo mismo)
+const faltanDatos = (skus) => skus.some((k) => !state.cache.has(baseDe(k)));
 async function asegurarDatos(skus) {
-  const faltan = [...new Set(skus.map(baseDe))].filter((k) => !state.cache.has(k));
-  if (!faltan.length) return;
-  for (const [k, filas] of await traerDiario(faltan)) state.cache.set(k, filas);
+  const claves = [...new Set(skus.map(baseDe))];
+  const faltan = claves.filter((k) => !state.cache.has(k) && !enVuelo.has(k));
+  if (faltan.length) {
+    const p = traerDiario(faltan).then((m) => { for (const [k, filas] of m) state.cache.set(k, filas); }).finally(() => faltan.forEach((k) => enVuelo.delete(k)));
+    faltan.forEach((k) => enVuelo.set(k, p));
+  }
+  await Promise.all([...new Set(claves.map((k) => enVuelo.get(k)).filter(Boolean))]);
 }
 /** Filas de la selección, cada una etiquetada con la clave seleccionada (base o presentación). */
 function filasSeleccion() {
@@ -784,15 +936,118 @@ function filasSeleccion() {
     const cod = codeOf(k);
     for (const f of rows) if (esBase(k) || f.cod === cod) out.push({ ...f, sku: k });
   }
-  return out.filter((f) => (state.canal === "todos" || f.canal === state.canal)
-    && (state.envio === "todos" || f.lg === state.envio)
-    && (state.mayorista === "todos" || (state.mayorista === "si" ? f.may : !f.may)));
+  return out.filter(filtroFilas());
+}
+
+/* ===================== Publicaciones de Mercado Libre: activas y pausadas =====================
+   Función rot_publicaciones de la base (tabla rot_pub_estado: guarda cada cambio de estado). Es un dato de apoyo:
+   si no se puede leer, el gráfico se ve igual, sin la tira, y lo avisa. */
+const codigoSku = (k) => String(k).split(" - ")[0];
+/** El estado es de Mercado Libre: si ese canal está destildado, no se muestra. */
+const usaPubs = () => state.filtros.canal.has("mercadolibre");
+const puedePubs = () => usaPubs() && !state.pubs.falta && !(state.pubs.error && Date.now() - state.pubs.errorTs < PUBS_CFG.reintentoSeg * 1000);
+const faltanPubs = (claves) => puedePubs() && claves.some((k) => (k === TODOS ? !state.pubs.total : !state.pubs.mapa.has(k)));
+/** Trae lo que falta (o todo de nuevo con renovar). Nunca tira error: lo deja en state.pubs. */
+async function asegurarPubs(claves, renovar) {
+  const P = state.pubs; if (!puedePubs()) return;
+  const skus = [...new Set(claves)].filter((k) => k !== TODOS && (renovar || !P.mapa.has(k))), total = claves.includes(TODOS) && (renovar || !P.total);
+  if (!skus.length && !total) return;
+  try {
+    const [a, t] = await Promise.all([skus.length ? rpcUno("rot_publicaciones", { p_skus: skus }) : null, total ? rpcUno("rot_publicaciones", {}) : null]);
+    if (a) {
+      const m = new Map(skus.map((k) => [k, { cambios: [], hoy: [] }]));
+      for (const [sku, item, fecha, estado] of a.cambios || []) if (m.has(sku)) m.get(sku).cambios.push([item, fecha, estado]);
+      for (const x of a.hoy || []) if (m.has(x.sku)) m.get(x.sku).hoy.push(x);
+      for (const [k, v] of m) P.mapa.set(k, v);
+    }
+    if (t) P.total = t.total || [];
+    P.desde = (a || t).desde; P.leido = (a || t).leido_at; P.ts = Date.now(); P.error = null;
+  } catch (e) { if (faltaBaseMP(e)) P.falta = true; else { P.error = e; P.errorTs = Date.now(); } }
+}
+/** Por cada día: { pubs, pau, conPub (SKUs con publicación), sinActiva: [SKUs con todas pausadas] }. null = sin dato. */
+function pubsPorDia(skus, fechas) {
+  const P = state.pubs;
+  if (!usaPubs() || !P.desde) return null;
+  if (skus.includes(TODOS)) {
+    if (!P.total) return null;
+    let i = 0, u = null;
+    return fechas.map((f) => { while (i < P.total.length && P.total[i][0] <= f) u = P.total[i++]; return u ? { pubs: u[1], pau: u[2], sinActiva: [] } : null; });
+  }
+  const items = new Map(); // publicación -> { ev: [[fecha, estado]], skus } (con variaciones, la misma publicación tiene varios SKU: cuenta una vez)
+  for (const k of skus) for (const [item, fecha, estado] of (P.mapa.get(k) || { cambios: [] }).cambios) {
+    if (!items.has(item)) items.set(item, { por: new Map(), i: 0, est: null });
+    const x = items.get(item); if (!x.por.has(k)) x.por.set(k, []); x.por.get(k).push([fecha, estado]);
+  }
+  if (!items.size) return null;
+  const lista = [...items.values()].map((x) => ({ skus: [...x.por.entries()].map(([k, ev]) => ({ k, ev, i: 0, est: null })) }));
+  return fechas.map((f) => {
+    if (f < P.desde) return null;
+    let pubs = 0, pau = 0; const porSku = new Map();
+    for (const it of lista) {
+      let est = null;
+      for (const x of it.skus) {
+        while (x.i < x.ev.length && x.ev[x.i][0] <= f) x.est = x.ev[x.i++][1];
+        if (x.est !== "active" && x.est !== "paused") continue;
+        est = x.est; const c = porSku.get(x.k) || { n: 0, a: 0 }; c.n++; if (x.est === "active") c.a++; porSku.set(x.k, c);
+      }
+      if (est) { pubs++; if (est === "paused") pau++; }
+    }
+    return { pubs, pau, conPub: porSku.size, sinActiva: [...porSku].filter(([, c]) => !c.a).map(([k]) => k) };
+  });
+}
+/** Cómo están hoy las publicaciones de esos SKUs (null = no se sabe o no tienen). */
+function pubsHoy(skus) { const x = pubsPorDia(skus, [hoyAR()]); return x && x[0] && x[0].pubs ? x[0] : null; }
+function pausaIcono(skus) {
+  const e = pubsHoy(skus); if (!e || e.pau < e.pubs) return null;
+  const ic = h("span", { class: "pausa bad", role: "img", "aria-label": "Publicaciones pausadas", title: `Hoy: ${e.pubs === 1 ? "su publicación de Mercado Libre está pausada" : `sus ${e.pubs} publicaciones de Mercado Libre están pausadas`}` });
+  ic.innerHTML = ICON.pausa; return ic;
+}
+const listaCodigos = (skus, max) => skus.slice(0, max).map(codigoSku).join(", ") + (skus.length > max ? ` y ${skus.length - max} más` : "");
+function pubsTip(p, fecha) {
+  if (!p) return h("div", { class: "pub", text: fecha < state.pubs.desde ? `Publicaciones: sin dato (se guarda desde el ${fD(state.pubs.desde)})` : "Publicaciones: sin dato" });
+  if (!p.pubs) return h("div", { class: "pub", text: "Sin publicaciones en Mercado Libre" });
+  if (!p.pau) return h("div", { class: "pub", text: `✓ ${p.pubs === 1 ? "Publicación de ML activa" : `Las ${fN(p.pubs)} publicaciones de ML activas`}` });
+  return h("div", { class: "pub" }, h("b", { text: p.pau === p.pubs ? `⏸ ${p.pubs === 1 ? "Publicación de ML pausada" : `Las ${fN(p.pubs)} publicaciones de ML pausadas`}` : `⏸ ${fN(p.pau)} de ${fN(p.pubs)} publicaciones de ML pausadas` }),
+    p.sinActiva.length && p.pau < p.pubs ? h("div", { text: `Sin ninguna activa: ${listaCodigos(p.sinActiva, 8)}` }) : null);
+}
+/** Renglón de estado arriba del gráfico: cuántas hay pausadas hoy + botón para verlas. */
+function avisoPubs(skus) {
+  const P = state.pubs; if (!usaPubs()) return null;
+  if (P.falta) return h("div", { class: "pubs" }, h("span", { text: "⏸ El estado de las publicaciones (pausadas) todavía no está instalado en la base. Avisale a gerencia." }));
+  if (P.error) return h("div", { class: "pubs" }, h("span", { text: "⏸ No se pudo leer el estado de las publicaciones. El gráfico de ventas está completo; se reintenta solo." }));
+  const e = pubsHoy(skus); if (!e) return null;
+  const todos = skus.includes(TODOS), todas = e.pau === e.pubs;
+  const txt = !e.pau ? [`✓ Hoy ${e.pubs === 1 ? "la publicación" : `las ${fN(e.pubs)} publicaciones`} de Mercado Libre de ${todos ? "la cuenta" : "estos SKUs"} ${e.pubs === 1 ? "está activa" : "están activas"}.`]
+    : [h("b", { text: `⏸ Hoy ${todas ? (e.pubs === 1 ? "la única publicación está pausada" : `las ${fN(e.pubs)} publicaciones están pausadas`) : `${fN(e.pau)} de ${fN(e.pubs)} publicaciones pausadas`} en Mercado Libre.` }),
+      !todos && e.sinActiva.length && e.conPub > 1 ? ` ${e.sinActiva.length === e.conPub ? `Ninguno de los ${e.conPub} SKUs tiene una activa.` : `${fN(e.sinActiva.length)} de ${fN(e.conPub)} SKUs sin ninguna activa: ${listaCodigos(e.sinActiva, 12)}.`}` : ""];
+  return h("div", { class: "pubs" + (!e.pau ? "" : todas ? " bad" : " warn") }, h("span", {}, txt, ayuda(AYUDA["Publicaciones pausadas"])),
+    todos ? null : h("button", { class: "btn sm", text: "Ver publicaciones", onclick: () => abrirPubs(skus) }));
+}
+function abrirPubs(skus) {
+  const P = state.pubs, filas = skus.flatMap((k) => (P.mapa.get(k) || { hoy: [] }).hoy);
+  const pausadas = [...new Set(filas.filter((x) => x.estado === "paused").map((x) => x.item_id))], orden = { paused: 0, active: 1 };
+  filas.sort((a, b) => (orden[a.estado] ?? 2) - (orden[b.estado] ?? 2) || a.sku.localeCompare(b.sku, "es", { numeric: true }) || a.item_id.localeCompare(b.item_id));
+  const desde = (x) => (!x.desde ? "–" : x.desde_inicio ? `antes del ${fD(P.desde)}` : fDT(x.desde)) ;
+  const lbl = `Copiar ${fN(pausadas.length)} MLA pausada${pausadas.length === 1 ? "" : "s"}`;
+  const copiar = h("button", { class: "btn sm", text: lbl, onclick: async () => { const ok = await copiarTexto(pausadas.join("\n")); copiar.textContent = ok ? "✓ Copiadas" : "No se pudo copiar"; setTimeout(() => { copiar.textContent = lbl; }, 2000); } });
+  const COLS = [["SKU"], ["Publicación"], ["Estado"], ["Motivo"], ["Stock en ML", 1], ["Desde"]];
+  abrirModal("Publicaciones de Mercado Libre", [
+    h("p", { class: "ink2", text: `Estado leído de Mercado Libre el ${fDT(P.leido)}, más lo que se pausó o reactivó después desde la app de Promos. El stock es el de esa lectura.` }),
+    pausadas.length ? h("div", { class: "toolbar", style: "margin-bottom:10px" }, copiar, h("span", { class: "muted", style: "font-size:13px", text: "Para reactivarlas: app de Promos → Stock ML → ▶️ Reactivar." })) : null,
+    h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, COLS.map(([t, n]) => h("th", { class: n ? "num" : null }, t, ayuda(AYUDA[t]))))), h("tbody", {}, filas.map((x) => h("tr", {},
+      h("td", { class: "skucol" }, h("b", { text: x.sku })),
+      h("td", {}, h("a", { href: PUBS_CFG.link(x.item_id), target: "_blank", rel: "noopener", title: x.titulo || "", text: x.item_id }), x.full ? h("span", { class: "muted", text: " · Full" }) : null),
+      h("td", {}, x.estado === "paused" ? tag("stop", "bad", "Pausada") : x.estado === "active" ? tag("ok", "good", "Activa") : tag("off", "neutral", x.estado)),
+      h("td", { class: "ink2", text: x.estado !== "paused" ? "–" : Number(x.stock) > 0 ? "Con stock (a mano)" : "Sin stock" }),
+      h("td", { class: "num", text: x.stock === null || x.stock === undefined ? "–" : nf0.format(x.stock) }),
+      h("td", { class: "ink2", title: x.usuario && x.fuente === "promos" ? `Desde la app de Promos, por ${x.usuario}` : null, text: desde(x) + (x.fuente === "promos" ? " · Promos" : "") })))))),
+  ], 980);
 }
 
 /* ===================== Cálculo (misma lógica que el Excel) ===================== */
-function calcular() {
-  const skus = selEf();
-  const filas = filasSeleccion();
+/** Sin parámetros: la selección de SKUs de arriba. En Materia prima se le pasan las filas ya convertidas
+    (uv/unv en la medida elegida; us = unidades de SKU vendidas tal cual). */
+function calcular({ skus = selEf(), filas = filasSeleccion() } = {}) {
 
   // corte por defecto: HOY (día en curso incluido). Para ver solo días completos: Rango con hasta = ayer.
   let fin = state.periodo === "custom" && state.hasta ? state.hasta : hoyAR();
@@ -814,19 +1069,20 @@ function calcular() {
   const porDia = new Map();
   for (const f of filas) {
     let d = porDia.get(f.fecha);
-    if (!d) { d = { uv: 0, unv: 0, ing: 0, ingML: 0, car: 0, ven: 0, uvFull: 0, venMay: 0, uvMay: 0, porSku: {} }; porDia.set(f.fecha, d); }
+    if (!d) { d = { uv: 0, us: 0, unv: 0, ing: 0, ingML: 0, car: 0, ven: 0, uvFull: 0, venMay: 0, uvMay: 0, porSku: {}, plata: {} }; porDia.set(f.fecha, d); }
     if (f.lg === "full") d.uvFull += f.uv;
     if (f.may) { d.venMay += f.ven; d.uvMay += f.uv; }
-    d.uv += f.uv; d.unv += f.unv; d.ing += f.ing; d.car += f.car; d.ven += f.ven;
+    d.uv += f.uv; d.us += f.us ?? f.uv; d.unv += f.unv; d.ing += f.ing; d.car += f.car; d.ven += f.ven;
     if (f.canal === "mercadolibre") d.ingML += f.ing;
     d.porSku[f.sku] = (d.porSku[f.sku] || 0) + f.uv;
+    if (f.uv > 0) { const x = d.plata[f.sku] || (d.plata[f.sku] = [0, 0]); x[0] += f.ingK ?? f.ing; x[1] += f.usK ?? f.uv; } // [ingreso, unidades de SKU]: precio cobrado ese día
   }
 
   const dias = [];
   let racha = 0;
   for (let i = 0; i < nd; i++) {
     const fecha = iso(n0 + i);
-    const d = porDia.get(fecha) || { uv: 0, unv: 0, ing: 0, ingML: 0, car: 0, ven: 0, uvFull: 0, venMay: 0, uvMay: 0, porSku: {} };
+    const d = porDia.get(fecha) || { uv: 0, us: 0, unv: 0, ing: 0, ingML: 0, car: 0, ven: 0, uvFull: 0, venMay: 0, uvMay: 0, porSku: {}, plata: {} };
     racha = d.uv > 0 ? 0 : racha + 1;
     dias.push({ fecha, mes: fecha.slice(0, 7), ...d, neto: d.ing - d.car, racha });
   }
@@ -864,7 +1120,7 @@ function calcular() {
     let u30 = 0; for (const f of fs) { const x = dn(f.fecha); if (x > n1 - 30 && x <= n1) u30 += f.uv; }
     return {
       sku: k, nombre: nombreSku(k),
-      uv: enPer.reduce((a, f) => a + f.uv, 0), unv: enPer.reduce((a, f) => a + f.unv, 0), ing: enPer.reduce((a, f) => a + f.ing, 0),
+      uv: enPer.reduce((a, f) => a + f.uv, 0), us: enPer.reduce((a, f) => a + (f.us ?? f.uv), 0), unv: enPer.reduce((a, f) => a + f.unv, 0), ing: enPer.reduce((a, f) => a + f.ing, 0),
       v30: u30 / 30,
       primera: ventas.length ? ventas.reduce((m, f) => (f.fecha < m ? f.fecha : m), "9999") : null,
       ultima: ventas.length ? ventas.reduce((m, f) => (f.fecha > m ? f.fecha : m), "0000") : null,
@@ -881,7 +1137,7 @@ function calcular() {
     if (f.uv > 0 && (!x.ultima || f.fecha > x.ultima)) x.ultima = f.fecha;
   }
   const porPres = [...pm.values()].sort((a, b) => a.base.localeCompare(b.base, "es", { numeric: true }) || b.uv - a.uv);
-  const tot = dias.reduce((a, d) => ({ uv: a.uv + d.uv, unv: a.unv + d.unv, ven: a.ven + d.ven, ing: a.ing + d.ing, ingML: a.ingML + d.ingML, car: a.car + d.car, uvFull: a.uvFull + d.uvFull, venMay: a.venMay + d.venMay, uvMay: a.uvMay + d.uvMay }), { uv: 0, unv: 0, ven: 0, ing: 0, ingML: 0, car: 0, uvFull: 0, venMay: 0, uvMay: 0 });
+  const tot = dias.reduce((a, d) => ({ uv: a.uv + d.uv, us: a.us + d.us, unv: a.unv + d.unv, ven: a.ven + d.ven, ing: a.ing + d.ing, ingML: a.ingML + d.ingML, car: a.car + d.car, uvFull: a.uvFull + d.uvFull, venMay: a.venMay + d.venMay, uvMay: a.uvMay + d.uvMay }), { uv: 0, us: 0, unv: 0, ven: 0, ing: 0, ingML: 0, car: 0, uvFull: 0, venMay: 0, uvMay: 0 });
   const ultimaVenta = porSku.reduce((m, p) => (p.ultima && p.ultima > m ? p.ultima : m), "");
   return { desde, fin, dias, meses, huecos, tot, porPres, v30, v60, v90, sinVenta90, rachaMax: dias.reduce((m, d) => Math.max(m, d.racha), 0), porSku, ultimaVenta, hayDatos: filas.length > 0 };
 }
@@ -896,10 +1152,10 @@ function topPath(x, y, w, hh, r) {
   r = Math.min(r, w / 2, hh);
   return `M${x},${y + hh}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hh}Z`;
 }
-function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = [], bandLabel, ticks, fmt = (v) => nf0.format(v) }) {
+function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = [], bandLabel, ticks, pubs = null, pubsTip, precio, fmt = (v) => nf0.format(v), fmtEje = (v) => (Number.isInteger(v) ? nf0.format(v) : fmt(v)) }) {
   el.textContent = "";
-  const W = Math.max(320, el.clientWidth || 800), H = height;
-  const m = { t: 10, r: 8, b: 26, l: 46 };
+  const tira = pubs ? 28 : 0, W = Math.max(320, el.clientWidth || 800), H = height + tira; // la tira de publicaciones va entre las barras y las fechas
+  const m = { t: 10, r: 8, b: 26 + tira, l: 46 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b, n = labels.length;
   const totals = labels.map((_, i) => series.reduce((a, se) => a + (se.values[i] || 0), 0));
   const { max, step } = niceMax(Math.max(1, ...totals));
@@ -912,7 +1168,7 @@ function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = 
   for (const b of bands) svg.append(s("rect", { x: m.l + b.i0 * band, y: m.t, width: (b.i1 - b.i0 + 1) * band, height: ih, fill: "var(--gap-band)" }));
   for (let v = 0; v <= max + 1e-9; v += step) {
     svg.append(s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
-    const t = s("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = fmt(v); svg.append(t);
+    const t = s("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = fmtEje(v); svg.append(t);
   }
   const stroke = bw >= 6;
   for (let i = 0; i < n; i++) {
@@ -929,6 +1185,16 @@ function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = 
       acc += v;
     });
   }
+  if (pubs) {
+    const y0 = m.t + ih + 9, alto = 16;
+    const t = s("text", { x: m.l - 6, y: y0 + 12, "text-anchor": "end" }); t.textContent = "⏸ ML"; svg.append(t);
+    pubs.forEach((p, i) => {
+      if (!p || !p.pubs) return;
+      const x = m.l + i * band + gap / 2, frac = p.pau / p.pubs, hh = p.pau ? Math.max(2, alto * frac) : 0;
+      svg.append(s("rect", { x, y: y0, width: bw, height: alto, fill: "var(--grid)" }));
+      if (hh) svg.append(s("rect", { x, y: y0 + alto - hh, width: bw, height: hh, fill: frac === 1 ? "var(--bad)" : "var(--warn)", class: "pausa-dia" }));
+    });
+  }
   // eje X: etiquetas espaciadas >= 56px
   const every = Math.max(1, Math.ceil(56 / band));
   let idx = [];
@@ -938,9 +1204,9 @@ function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = 
     const t = s("text", { x: m.l + i * band + band / 2, y: H - 8, "text-anchor": "middle" }); t.textContent = xLabel(labels[i], i); svg.append(t);
   }
   // capa de hover: la columna entera es el blanco
-  const hl = s("rect", { y: m.t, height: ih, fill: "var(--ink)", opacity: 0, "pointer-events": "none" });
+  const hl = s("rect", { y: m.t, height: ih + tira, fill: "var(--ink)", opacity: 0, "pointer-events": "none" });
   svg.append(hl);
-  const hit = s("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", tabindex: 0, "aria-label": "Gráfico: pasá el mouse para ver valores" });
+  const hit = s("rect", { x: m.l, y: m.t, width: iw, height: ih + tira, fill: "transparent", tabindex: 0, "aria-label": "Gráfico: pasá el mouse para ver valores" });
   svg.append(hit);
   const tt = $("#tt");
   const show = (i, cx, cy) => {
@@ -950,11 +1216,12 @@ function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = 
     for (const se of series) {
       const v = se.values[i] || 0;
       if (!v && series.length > 6) continue;
-      tt.append(h("div", { class: "r" }, h("i", { style: `background:${se.color}` }), h("b", { text: fmt(v) }), h("span", { text: se.name })));
+      tt.append(h("div", { class: "r" }, h("i", { style: `background:${se.color}` }), h("b", { text: fmt(v) }), h("span", { text: se.name }), v && precio ? h("em", { text: precio(i, se.key) }) : null));
     }
     if (series.length > 1) tt.append(h("div", { class: "r tot" }, h("i"), h("b", { text: fmt(totals[i]) }), h("span", { text: "Total" })));
     const bnd = bands.find((b) => i >= b.i0 && i <= b.i1);
     if (bnd && bandLabel) tt.append(h("div", { class: "tot muted", text: bandLabel(bnd) }));
+    if (pubs && pubsTip) { const x = pubsTip(pubs[i], labels[i]); if (x) tt.append(x); }
     tt.classList.remove("hidden");
     const r = tt.getBoundingClientRect();
     let left = cx + 14, top = cy - r.height - 10;
@@ -978,22 +1245,23 @@ function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = 
   hit.addEventListener("blur", hide);
   el.append(svg);
 }
-function seriesDe(r, getVal, len) {
+function seriesDe(r, getVal, len, { claves = selEf(), color = colorSku, nombre = (k) => k } = {}) {
   // máximo 8 series; si hay más, los 7 de mayor volumen + "Otros"
-  let skus = [...selEf()];
+  let skus = [...claves];
   let otros = [];
   if (skus.length > SLOTS) {
     const orden = [...r.porSku].sort((a, b) => b.uv - a.uv).map((p) => p.sku);
-    otros = orden.slice(SLOTS - 1); skus = selEf().filter((k) => !otros.includes(k));
+    otros = orden.slice(SLOTS - 1); skus = claves.filter((k) => !otros.includes(k));
   }
-  const out = skus.map((k) => ({ key: k, name: k, color: colorSku(k), values: Array.from({ length: len }, (_, i) => getVal(i, k)) }));
+  const out = skus.map((k) => ({ key: k, name: nombre(k), color: color(k), values: Array.from({ length: len }, (_, i) => getVal(i, k)) }));
   if (otros.length) out.push({ key: "otros", name: `Otros (${otros.length} SKUs)`, color: "var(--s-otros)", values: Array.from({ length: len }, (_, i) => otros.reduce((a, k) => a + getVal(i, k), 0)) });
   return out;
 }
-function legend(series, extra) {
+function legend(series, extra, conPubs) {
   const l = h("div", { class: "legend" });
   for (const se of series) l.append(h("span", {}, h("i", { style: `background:${se.color}` }), se.name));
   if (extra) l.append(h("span", {}, h("i", { style: "background:var(--gap-band);outline:1px solid var(--bad)" }), extra));
+  if (conPubs) l.append(h("span", {}, h("i", { style: "background:var(--warn)" }), "Parte de las publicaciones de ML pausadas"), h("span", {}, h("i", { style: "background:var(--bad)" }), "Todas pausadas"));
   return l;
 }
 
@@ -1262,43 +1530,67 @@ function vistaMensual(r) {
 }
 
 /* ---------- DIARIO ---------- */
-function vistaDiario(r) {
+/** Precio cobrado por unidad ese día (promedio de las ventas válidas): por SKU o, si la clave es una materia prima, por unidad de la medida. */
+function precioDia(d, k) {
+  const x = d.plata[k]; if (!x || !x[0]) return null;
+  const n = String(k).startsWith("m:") && !state.catMap.has(k) ? d.porSku[k] : x[1];
+  return n > 0 ? x[0] / n : null;
+}
+let sufPrecio = "c/u"; // en Materia prima, "/ MP" o "/ unidad" para las claves que son materias primas
+function textoPrecio(d, k) { const v = precioDia(d, k); return v === null || k === TODOS ? "" : `$ ${nf0.format(v)} ${String(k).startsWith("m:") && !state.catMap.has(k) ? sufPrecio : "c/u"}`; }
+/* Columnas de la tabla diaria después de las de cada SKU: [título, valor del día, ayuda (si no está en AYUDA)]. */
+const COLS_DIARIO = [
+  ["Unid. total", (d) => fN(d.uv)], ["Ventas", (d) => fN(d.ven)], ["Unid. Full", (d) => fN(d.uvFull)], ["Vtas. mayoristas", (d) => fN(d.venMay)], ["No válidas", (d) => fN(d.unv)],
+  ["Precio prom.", (d) => fM(d.uv ? d.ing / d.uv : 0), "Precio cobrado: ingreso bruto ÷ unidades de las ventas válidas de ese día. Es el precio real del momento de la venta (con promos y precios por cantidad). Con varios SKUs es el promedio de todos: para ver cada uno, pasá el mouse por el gráfico."],
+  ["Ingreso bruto", (d) => fM(d.ing)], ["Cargos ML", (d) => fM(d.car)], ["Ingreso neto", (d) => fM(d.ing - d.car)], ["Días seguidos sin venta", (d) => d.racha || "–"],
+];
+/** Gráfico por día + tabla diaria. Lo usan la pestaña Diario (SKUs) y Materia prima (en materia prima): mismo gráfico, distinta medida. */
+function bloqueDiario(r, { claves = selEf(), color = colorSku, nombre = etiquetaSku, colClave = (k) => `Unid. ${nombre(k)}`, cols = COLS_DIARIO, fmt = fN, titulo = "Unidades vendidas por día", sub = "", controles = null,
+  skusDe = (k) => [k], skusPub = claves } = {}) { // skusDe: SKUs de cada clave (en Materia prima, una clave junta varios) · skusPub: de cuáles se miran las publicaciones
   const dias = r.dias, hoyD = hoyAR();
-  const series = seriesDe(r, (i, k) => dias[i].porSku[k] || 0, dias.length);
+  const pubs = pubsPorDia(skusPub, dias.map((d) => d.fecha)), hayPubs = !!pubs && pubs.some((p) => p && p.pubs);
+  const pausada = (k) => { const e = k === "otros" || k === TODOS ? null : pubsHoy(skusDe(k)); return !!e && e.pau === e.pubs; };
+  const series = seriesDe(r, (i, k) => dias[i].porSku[k] || 0, dias.length, { claves, color, nombre: (k) => nombre(k) + (pausada(k) ? " ⏸" : "") });
+  if (hayPubs) { const porFecha = new Map(dias.map((d, i) => [d.fecha, pubs[i]])); cols = [...cols, ["Pub. ML pausadas", (d) => { const p = porFecha.get(d.fecha); return p && p.pubs ? `${nf0.format(p.pau)} / ${nf0.format(p.pubs)}` : "–"; }]]; }
   const chartEl = h("div", { class: "chart" });
-  const multi = selEf().length > 1 && selEf().length <= 6;
-  const head = ["Fecha", "Día", ...(multi ? selEf().map((k) => `Unid. ${etiquetaSku(k)}`) : []), "Unid. total", "Ventas", "Unid. Full", "Vtas. mayoristas", "No válidas", "Ingreso bruto", "Cargos ML", "Ingreso neto", "Días seguidos sin venta"];
+  const multi = claves.length > 1 && claves.length <= 6;
+  const head = [["Fecha"], ["Día"], ...(multi ? claves.map((k) => [colClave(k)]) : []), ...cols];
   const soloVentas = state._soloVentas || false;
   const tbody = h("tbody");
   const lista = [...dias].reverse().filter((d) => !soloVentas || d.uv > 0 || d.unv > 0);
   for (const d of lista) {
     tbody.append(h("tr", { class: d.hueco ? "gap" : "" },
       h("td", { class: "num", style: "text-align:left", text: fD(d.fecha) + (d.fecha === hoyD ? " · hoy" : "") }), h("td", { class: "muted", text: diaSem(d.fecha) }),
-      ...(multi ? selEf().map((k) => h("td", { class: "num", text: fN(d.porSku[k]) })) : []),
-      h("td", { class: "num", text: fN(d.uv) }), h("td", { class: "num", text: fN(d.ven) }), h("td", { class: "num", text: fN(d.uvFull) }), h("td", { class: "num", text: fN(d.venMay) }), h("td", { class: "num", text: fN(d.unv) }), h("td", { class: "num", text: fM(d.ing) }),
-      h("td", { class: "num", text: fM(d.car) }), h("td", { class: "num", text: fM(d.ing - d.car) }), h("td", { class: "num", text: d.racha ? d.racha : "–" })));
+      ...(multi ? claves.map((k) => h("td", { class: "num", text: fmt(d.porSku[k]) })) : []),
+      ...cols.map(([, val]) => h("td", { class: "num", text: val(d) }))));
   }
-  const chk = h("input", { type: "checkbox", id: "soloV", onchange: (e) => { state._soloVentas = e.target.checked; render(); } });
+  const chk = h("input", { type: "checkbox", onchange: (e) => { state._soloVentas = e.target.checked; render(); } });
   chk.checked = soloVentas;
-  const out = [
-    h("div", { class: "card" },
-      h("h2", { text: "Unidades vendidas por día" }),
-      h("p", { class: "sub", text: `Bandas rojas = 3 o más días seguidos sin venta (${r.huecos.length} en el período): posibles quiebres de stock.` }),
-      legend(series.length > 1 ? series : [], "Racha sin ventas (3+ días)"), chartEl),
-    h("div", { class: "card" },
-      h("div", { class: "card-head" },
-        h("div", {}, h("h2", { text: "Detalle diario" }), h("p", { class: "sub", text: "Más reciente primero. Filas rojas = días dentro de una racha sin ventas de 3+ días." })),
-        h("label", { class: "toolbar ink2", style: "font-size:13px" }, chk, "Solo días con movimiento")),
-      h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, head.map((t, i) => h("th", { class: (i > 1 ? "num" : "") + (t.length > 24 ? " wrap" : "") }, t, ayuda(AYUDA[t]))))), tbody))),
-  ];
+  const grafico = h("div", { class: "card" },
+    h("div", { class: "card-head" },
+      h("div", {}, h("h2", { text: titulo }),
+        h("p", { class: "sub", text: `${sub ? sub + " " : ""}Bandas rojas = 3 o más días seguidos sin venta (${r.huecos.length} en el período): posibles quiebres de stock.` })),
+      controles),
+    avisoPubs(skusPub),
+    legend(series.length > 1 ? series : [], "Racha sin ventas (3+ días)", hayPubs), chartEl);
+  const tabla = h("div", { class: "card" },
+    h("div", { class: "card-head" },
+      h("div", {}, h("h2", { text: "Detalle diario" }), h("p", { class: "sub", text: "Más reciente primero. Filas rojas = días dentro de una racha sin ventas de 3+ días." })),
+      h("label", { class: "toolbar ink2", style: "font-size:13px" }, chk, "Solo días con movimiento")),
+    h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, head.map(([t, , ay], i) => h("th", { class: (i > 1 ? "num" : "") + (t.length > 24 ? " wrap" : "") }, t, ayuda(ay || AYUDA[t]))))), tbody)));
   requestAnimationFrame(() => barChart(chartEl, {
-    labels: dias.map((d) => d.fecha), series, height: 260,
+    labels: dias.map((d) => d.fecha), series, height: 260, fmt: (v) => (v ? fmt(v) : "0"),
     xLabel: (l) => (dias.length > 120 ? fMes(l.slice(0, 7)) : `${l.slice(8, 10)}/${l.slice(5, 7)}`),
     tipTitle: (l) => `${diaSem(l)} ${fD(l)}${l === hoyD ? " · hoy (en curso)" : ""}`,
     ticks: dias.length > 120 ? dias.map((d, i) => (d.fecha.endsWith("-01") ? i : -1)).filter((i) => i >= 0) : null,
+    pubs: hayPubs ? pubs : null, pubsTip, precio: (i, k) => textoPrecio(dias[i], k),
     bands: r.huecos, bandLabel: (b) => `Racha sin ventas: ${fD(b.desde)}–${fD(b.hasta)} (${b.n} días)`,
   }));
-  return out;
+  return { grafico, tabla };
+}
+function vistaDiario(r) {
+  const { grafico, tabla } = bloqueDiario(r);
+  return [grafico, tabla];
 }
 
 /* ---------- DATOS (fuentes, archivos e importación) ---------- */
@@ -1876,7 +2168,8 @@ async function cargarMP(forzar) {
     if (M.excel.lectura) M.excel.diff = MP.diff(M.mapeo, M.excel.lectura);
   } catch (e) { M.error = e; registrarError("cargar materia prima", e); }
   finally { M.cargando = false; }
-  if (state.tab === "mp") render();
+  if (M.cargado) depurarDia();
+  if (state.tab === "mp") { render(); if (rebuscarPicker) rebuscarPicker(); }
 }
 async function cargarMensualMP(cod, silencioso) {
   const M = state.mp;
@@ -1954,7 +2247,7 @@ function calcularMP() {
     else u90ok += c.unid_90;
   }
   sinMP.sort((a, b) => b.u90 - a.u90);
-  M.calc = { cat: state.catalogo, arbol: M.arbol, filas, porCodigo, catPorNorm, sinMP, u90tot, u90ok, cobertura: u90tot ? u90ok / u90tot : null, dud, copiaVieja };
+  M.calc = { cat: state.catalogo, arbol: M.arbol, filas, filaPorCod: new Map(filas.map((f) => [f.codigo, f])), directa, porCodigo, catPorNorm, sinMP, u90tot, u90ok, cobertura: u90tot ? u90ok / u90tot : null, dud, copiaVieja };
   return M.calc;
 }
 
@@ -2151,9 +2444,9 @@ function repintarBuscadorMP() {
   if (p && r) p.replaceWith(panelBuscadorMP(r));
   else if (!!p !== !!r) renderConFoco();
 }
-function renderConFoco() {
+async function renderConFoco() {
   const a = document.activeElement, enQ = !!a && a.id === "mpQ", pos = enQ ? a.selectionStart : null;
-  render();
+  await render();
   if (enQ) { const b = $("#mpQ"); if (b) { b.focus(); try { b.setSelectionRange(pos, pos); } catch {} } }
 }
 async function copiarTexto(txt) {
@@ -2224,7 +2517,8 @@ function panelBuscadorMP(r) {
     h("button", { class: "btn sm", text: "Excel ↓", disabled: !filas.length, onclick: () => exportarBuscadorMP(cod, filas, F) }),
     conVenta.length ? h("button", { class: "btn sm", text: `Ver ${conVenta.length > MAXSEL ? `los ${MAXSEL} más vendidos` : `los ${nf0.format(conVenta.length)} con venta`} en Resumen →`,
       onclick: () => { state.seleccion = [...new Set(conVenta)].slice(0, MAXSEL); state.colorDe.clear(); irA("resumen"); } }) : null,
-    M.materias.has(cod) || C.porCodigo.has(cod) ? h("button", { class: "btn sm primary", text: "Consumo y detalle →", onclick: () => setSelMP(cod) }) : null);
+    M.materias.has(cod) || C.porCodigo.has(cod) ? h("button", { class: "btn sm", text: "Consumo y detalle →", onclick: () => setSelMP(cod) }) : null,
+    C.porCodigo.has(cod) ? h("button", { class: "btn sm primary", text: "Ver por día →", onclick: () => verPorDia([claveMP(cod)]) }) : null);
   box.append(
     h("div", { class: "mp-busca-head" },
       h("div", {}, h("h3", {}, h("span", { class: "mpname" }, h("b", { text: cod }), h("span", { class: "nm2", text: m ? descMP(m, cod) : "" }))), h("p", { class: "sub", style: "margin:2px 0 0", text: nota })),
@@ -2270,6 +2564,195 @@ function exportarBuscadorMP(cod, filas, F) {
   ws["!cols"] = [{ wch: 48 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 18 }];
   XLSX.utils.book_append_sheet(wb, ws, "SKUs");
   XLSX.writeFile(wb, `SKUs_MP_${String(cod).replace(/[^A-Za-z0-9_-]+/g, "_")}_${hoyAR()}.xlsx`);
+}
+
+/* ---------- MATERIA PRIMA · VENTAS POR DÍA ----------
+   El mismo gráfico y la misma tabla de la pestaña Diario, pero en materia prima. Se elige arriba, en el buscador:
+   materias primas ("m:251": suma TODOS sus SKUs, directos y por la cadena) y/o SKUs sueltos ("s:250 x2 - …").
+   Cada venta se pasa a la medida elegida (materias primas, unidad de consumo o SKUs tal cual) y entra en calcular().
+   Valen Período, Canal, Envío y Precio de arriba. Para sumar una medida: agregala en MEDIDAS_DIA, entraDia y valorDia. */
+const claveMP = (cod) => "m:" + cod, claveSKU = (sku) => "s:" + sku, valorClave = (k) => k.slice(2), esClaveMP = (k) => k[0] === "m";
+const MEDIDAS_DIA = { mp: "Materias primas", uni: "Unidad de consumo", sku: "SKUs vendidos" };
+const colorDia = (k) => colorDeClave(state.mp.dia.colorDe, state.mp.dia.items, k);
+const fEnt = (v) => (v && Math.abs(v - Math.round(v)) < 1e-6 ? nf0.format(v) : fC(v)); // 50 y no 50,0
+/** Nombre completo de lo elegido: el SKU de la materia prima (como está en el Excel) o el del producto. */
+function nombreDia(k) {
+  if (!esClaveMP(k)) return valorClave(k);
+  const m = state.mp.materias.get(valorClave(k)); return (m && m.sku) || valorClave(k);
+}
+/** SKU suelto que ya está adentro de una materia prima elegida: devuelve el código de esa materia prima. */
+function cubiertoPor(sku) {
+  const C = calcularMP(), n = MP.normSku(sku);
+  for (const k of state.mp.dia.items) if (esClaveMP(k) && (C.porCodigo.get(valorClave(k)) || []).some((a) => a.sku_norm === n)) return valorClave(k);
+  return null;
+}
+/** Saca lo que no existe (link viejo, materia prima borrada del Excel) y los SKUs ya incluidos en una materia prima elegida. */
+function depurarDia() {
+  const D = state.mp.dia, C = calcularMP();
+  D.items = D.items.filter((k) => (esClaveMP(k) ? C.filaPorCod.has(valorClave(k)) : state.catMap.has(valorClave(k))));
+  D.items = D.items.filter((k) => esClaveMP(k) || !cubiertoPor(valorClave(k)));
+}
+function ponerDia(k) {
+  const D = state.mp.dia; if (D.items.includes(k)) return;
+  D.items.push(k); state.mp.sel = null; depurarDia();
+}
+function sacarDia(k) { const D = state.mp.dia; D.items = D.items.filter((x) => x !== k); D.colorDe.delete(k); }
+function verPorDia(claves) {
+  const D = state.mp.dia; D.items = [...new Set(claves)]; D.colorDe.clear(); D.medida = D.apilar = null; state.mp.sel = null; depurarDia();
+  render(); scrollTo({ top: 0 });
+}
+/** Lo elegido, con los SKUs vendidos que lo componen y su factor a la unidad de consumo de la materia prima. */
+function componentesDia() {
+  const C = calcularMP();
+  return state.mp.dia.items.map((k) => {
+    const v = valorClave(k);
+    if (esClaveMP(k)) {
+      const arbol = C.porCodigo.get(v) || [], cats = (a) => C.catPorNorm.get(a.sku_norm) || [];
+      return { clave: k, f: C.filaPorCod.get(v), hijos: arbol.flatMap((a) => cats(a).map((c) => ({ sku: c.sku_base, factor: a.factor }))),
+        pub: arbol.flatMap((a) => (cats(a).length ? cats(a).map((c) => c.sku_base) : [a.sku])) }; // pub: para el estado de las publicaciones, también los que nunca vendieron
+    }
+    const a = C.directa.get(MP.normSku(v));
+    return { clave: k, f: a ? C.filaPorCod.get(a.codigo) : null, hijos: [{ sku: v, factor: a ? a.factor : null }], pub: [v] };
+  });
+}
+/** SKUs cuya historia diaria hace falta (también los usa el refresco automático). */
+const skusDia = () => (state.mp.cargado && state.mp.dia.items.length ? [...new Set(componentesDia().flatMap((c) => c.hijos.map((x) => x.sku)))] : []);
+const skusPubDia = () => (state.mp.cargado && state.mp.dia.items.length ? [...new Set(componentesDia().flatMap((c) => c.pub))] : []);
+function entraDia(c, medida) {
+  if (medida === "sku") return true;
+  if (!c.f || (c.hijos.length && c.hijos.every((x) => x.factor === null))) return false;
+  return medida === "uni" || c.f.modo === "mp";
+}
+/** Cuánto vale 1 unidad vendida del SKU en la medida elegida (null = le falta el factor). */
+const valorDia = (c, x, medida) => (medida === "sku" ? 1 : x.factor === null ? null : x.factor * (medida === "mp" ? c.f.esc : 1));
+function calcularDia() {
+  const D = state.mp.dia, comps = componentesDia();
+  const posible = Object.fromEntries(Object.keys(MEDIDAS_DIA).map((m) => [m, comps.some((c) => entraDia(c, m))]));
+  const auto = ["mp", "uni"].find((m) => comps.every((c) => entraDia(c, m))) || (posible.uni ? "uni" : "sku");
+  const medida = D.medida && posible[D.medida] ? D.medida : auto;
+  const unaMP = comps.length === 1 && esClaveMP(comps[0].clave), apilar = D.apilar || (unaMP ? "sku" : "mp");
+  const dentro = comps.filter((c) => entraDia(c, medida)), afuera = comps.filter((c) => !entraDia(c, medida));
+  const filas = [], vistos = new Set(), repetidos = new Set(), sinFactor = new Set(), claves = new Set(), pasa = filtroFilas();
+  for (const c of dentro) {
+    if (apilar === "mp") claves.add(c.clave);
+    for (const x of c.hijos) {
+      const val = valorDia(c, x, medida);
+      if (val === null) { sinFactor.add(x.sku); continue; }
+      const rep = vistos.has(x.sku); if (rep) repetidos.add(x.sku); // está en dos de las elegidas: la plata, las órdenes y las unidades de SKU se cuentan una vez
+      vistos.add(x.sku);
+      if (rep && medida === "sku") continue;
+      const k = apilar === "sku" ? claveSKU(x.sku) : c.clave; claves.add(k);
+      for (const f of state.cache.get(x.sku) || []) if (pasa(f)) filas.push({ ...f, sku: k, sk: x.sku, uv: f.uv * val, unv: f.unv * val, us: rep ? 0 : f.uv, ing: rep ? 0 : f.ing, car: rep ? 0 : f.car, ven: rep ? 0 : f.ven, ingK: f.ing, usK: f.uv });
+    }
+  }
+  const r = calcular({ skus: [...claves], filas });
+  // por SKU: solo los que se movieron en el período, del que más pesa al que menos
+  if (apilar === "sku") r.porSku = r.porSku.filter((p) => p.uv > 0 || p.unv > 0).sort((a, b) => b.uv - a.uv);
+  const orden = r.porSku.map((p) => p.sku), unid = [...new Set(dentro.filter((c) => c.f).map((c) => c.f.unidad))], escs = [...new Set(dentro.filter((c) => c.f).map((c) => c.f.esc))];
+  const conVenta = new Set(filas.filter((f) => f.uv > 0 && f.fecha >= r.desde && f.fecha <= r.fin).map((f) => f.sku + "\n" + f.sk));
+  return { r, comps, dentro, afuera, posible, medida, apilar, claves: orden, sinFactor, repetidos, conVenta,
+    color: apilar === "sku" ? (k) => { const i = orden.indexOf(k); return i >= 0 && i < SLOTS ? `var(--s${i + 1})` : "var(--s-otros)"; } : colorDia,
+    skusDe: (k) => (esClaveMP(k) ? (comps.find((c) => c.clave === k) || { pub: [] }).pub : [valorClave(k)]), skusPub: [...new Set(dentro.flatMap((c) => c.pub))],
+    fmt: medida === "mp" ? fMP : medida === "uni" ? fEnt : fN,
+    suf: medida === "mp" ? "MP" : medida === "uni" ? (unid.length === 1 ? unid[0] : "unid.") : "unid.",
+    unidad: unid.length === 1 ? unid[0] : null, unidades: unid,
+    esc: escs.length === 1 && unid.length === 1 ? escs[0] : null, escs }; // misma unidad y mismo bulto: se puede mostrar la equivalencia del total
+}
+/** Equivalencia chica: si se mide en MP, cuánto es en su unidad (y al revés). */
+function equivDia(X, v, esc = X.esc, unidad = X.unidad) {
+  if (!v || !esc || !unidad || X.medida === "sku") return "";
+  if (X.medida === "mp") return esc === 1 ? "" : `${fEnt(v / esc)} ${unidad}`;
+  return `${fMP(v * esc)} MP`;
+}
+function vistaDiaMP() {
+  const D = state.mp.dia;
+  if (!D.items.length) return [h("div", { class: "card mp-hint" },
+    h("div", {}, h("h2", { text: "Ventas por día en materia prima" }), h("p", { class: "sub", text: "Buscá arriba materias primas o SKUs y tildá los que quieras: aparece acá el gráfico por día, igual al de la pestaña Diario. Ej.: escribí \"cal mensual\" y tildá los 4 calendarios. Una materia prima ya trae todos sus SKUs." })),
+    h("button", { class: "btn primary", text: "Buscar…", onclick: () => { scrollTo({ top: 0 }); $("#pickInput").focus(); } }))];
+  const limpiar = h("button", { class: "btn sm ghost", text: "✕ Cerrar gráfico", onclick: () => { D.items = []; D.colorDe.clear(); render(); } });
+  if (D.error) return [vacio("No se pudieron traer las ventas por día", D.error.message || String(D.error), h("div", { class: "toolbar", style: "justify-content:center" }, h("button", { class: "btn", text: "Reintentar", onclick: () => render() }), limpiar))];
+
+  const X = calcularDia(), r = X.r;
+  const seg = (etq, ops, actual, poner) => h("span", {}, h("span", { class: "flabel" }, etq, ayuda(AYUDA[etq])),
+    h("span", { class: "seg", role: "group", "aria-label": etq }, ops.map(([v, t, ok]) => h("button", { type: "button", "aria-pressed": String(v === actual), disabled: !ok, title: ok ? null : "No se puede con lo que elegiste (es plana, dudosa o no tiene materia prima)", text: t, onclick: () => { poner(v); render(); } }))));
+  const controles = h("div", { class: "ctl" },
+    seg("Medir en", Object.entries(MEDIDAS_DIA).map(([v, t]) => [v, v === "uni" && X.unidad ? `${t} (${X.unidad})` : t, X.posible[v]]), X.medida, (v) => { D.medida = v; }),
+    seg("Apilar por", [["mp", "Materia prima", true], ["sku", "SKU", true]], X.apilar, (v) => { D.apilar = v; }),
+    h("button", { class: "btn sm", text: "Excel ↓", disabled: !r.hayDatos, onclick: exportarDia }), limpiar);
+
+  // avisos: qué no entra y qué puede confundir
+  const avisos = [];
+  if (X.afuera.length) avisos.push([`No entra${X.afuera.length > 1 ? "n" : ""} en esta medida: ${X.afuera.map((c) => `${esClaveMP(c.clave) ? valorClave(c.clave) : nombreDia(c.clave)} (${!c.f ? "sin materia prima en el Excel" : c.f.modo !== "mp" ? MODO_MP[c.f.modo].t : "sin factor"})`).join(", ")}. Para ver todo junto, medí en ${X.comps.every((c) => entraDia(c, "uni")) ? "unidad de consumo" : "SKUs vendidos"}.`]);
+  if (X.medida === "uni" && X.dentro.some((c) => c.f.modo === "plana")) avisos.push(["Hay planas: el consumo va sin merma (el real es mayor)."]);
+  if (X.sinFactor.size) avisos.push([`${fN(X.sinFactor.size)} SKU${X.sinFactor.size > 1 ? "s" : ""} sin factor en el Excel: no suma${X.sinFactor.size > 1 ? "n" : ""}. ${[...X.sinFactor].slice(0, 5).join(" · ")}${X.sinFactor.size > 5 ? "…" : ""}`]);
+  if (X.medida === "uni" && X.unidades.length > 1) avisos.push([`Estás sumando unidades distintas (${X.unidades.join(", ")}): mirá cada materia prima por separado, el total no se puede comparar.`]);
+  if (X.medida === "mp" && X.escs.length > 1) avisos.push(["Las materias primas elegidas traen cantidades distintas (\"Unidades por Paquete\"): el total suma bultos de distinto tamaño."]);
+  if (X.repetidos.size && X.medida !== "sku") avisos.push([`${fN(X.repetidos.size)} SKU${X.repetidos.size > 1 ? "s" : ""} suma${X.repetidos.size > 1 ? "n" : ""} en más de una de las materias primas elegidas (tiene${X.repetidos.size > 1 ? "n" : ""} dos componentes o una sale de la otra): leé cada una por separado.`]);
+  const cajaAvisos = avisos.length ? h("div", { class: "banner" }, avisos.map(([t]) => h("div", {}, tag("down", "warn", ""), " " + t))) : null;
+
+  const titulo = X.medida === "sku" ? "Unidades vendidas por día" : "Materia prima vendida por día";
+  if (!r.hayDatos) return [h("div", { class: "card" }, h("div", { class: "card-head" }, h("div", {}, h("h2", { text: titulo })), controles)), cajaAvisos, vacioPorFiltros("lo que elegiste")].filter(Boolean);
+
+  const eq = (v) => equivDia(X, v), conEq = (v, cola) => { const e = eq(v); return `${X.suf}${cola}${e ? ` · = ${e}` : ""}`; };
+  const tend = r.v90 > 0 ? r.v30 / r.v90 - 1 : null;
+  const tiles = h("div", { class: "tiles" },
+    tileMP("Vendido en el período", X.fmt(r.tot.uv), conEq(r.tot.uv, "")),
+    tileMP("Promedio por día del período", X.fmt(r.tot.uv / r.dias.length), conEq(r.tot.uv / r.dias.length, " por día")),
+    tileMP("Ritmo de los últimos 30 días", X.fmt(r.v30), `${X.suf} por día · ≈ ${X.fmt(r.v30 * 30)} por mes${tend === null ? "" : ` · ${fPs(tend)} vs. 90 d`}`),
+    tileMP("Unidades de SKU vendidas", fN(r.tot.us), `${fN(r.tot.ven)} ventas · ${fD(r.desde)} a ${fD(r.fin)}`));
+
+  const ay = (k) => AYUDA[k], enSku = X.medida === "sku";
+  const cols = enSku ? COLS_DIARIO : [
+    [`Total (${X.suf})`, (d) => X.fmt(d.uv), ay("Vendido en el período")], ["Unid. de SKU", (d) => fN(d.us)], ["Ventas", (d) => fN(d.ven)],
+    [`Full (${X.suf})`, (d) => X.fmt(d.uvFull), ay("Unid. Full")], ["Vtas. mayoristas", (d) => fN(d.venMay)], [`No válidas (${X.suf})`, (d) => X.fmt(d.unv), ay("No válidas")],
+    [`Precio por ${X.suf}`, (d) => fM(d.uv ? d.ing / d.uv : 0), "Ingreso bruto ÷ cantidad vendida en la medida elegida: cuánto se cobró por cada materia prima (o unidad) ese día. Para el precio de cada SKU, apilá por SKU y pasá el mouse por el gráfico."],
+    ...COLS_DIARIO.slice(6)];
+  sufPrecio = `/ ${X.suf}`;
+  const { grafico, tabla } = bloqueDiario(r, { skusDe: X.skusDe, skusPub: X.skusPub, claves: X.claves, color: X.color, nombre: nombreDia, colClave: nombreDia, cols, fmt: X.fmt, titulo, controles,
+    sub: X.medida === "mp" ? `En materias primas tal cual se compran${X.esc && X.unidad ? ` (1 MP = ${nf4.format(1 / X.esc)} ${X.unidad})` : ""}.` : X.medida === "uni" ? "En la unidad de consumo del Excel." : "SKUs tal cual se vendieron, sin convertir." });
+
+  // totales del período por cada cosa elegida (o por SKU)
+  const porClave = new Map(X.dentro.map((c) => [c.clave, c])), nVenta = new Map();
+  for (const x of X.conVenta) { const k = x.split("\n")[0]; nVenta.set(k, (nVenta.get(k) || 0) + 1); }
+  const porMP = X.apilar === "mp", C = calcularMP();
+  const COLS = [[porMP ? "Materia prima o SKU" : "SKU"], ...(porMP ? [["SKUs con venta", 1]] : [["Materia prima"]]), ...(enSku ? [] : [["Unid. de SKU", 1]]), [`Vendido (${X.suf})`, 1, ay("Vendido en el período")], ["% del total", 1], ["Por día (30 d)", 1], ["Última venta", 1]];
+  const filaTot = (p) => {
+    const c = porClave.get(p.sku), e = porMP && c && c.f ? equivDia(X, p.uv, c.f.esc, c.f.unidad) : eq(p.uv), d = porMP ? null : C.directa.get(MP.normSku(valorClave(p.sku)));
+    const cod = porMP ? (esClaveMP(p.sku) ? valorClave(p.sku) : null) : null;
+    const tr = h("tr", { class: cod ? "clic" : null, title: cod ? "Ver el detalle de esta materia prima" : null },
+      h("td", { class: "skucol" }, h("span", { class: "dot", style: `background:${X.color(p.sku)}` }), h("b", { text: nombreDia(p.sku) }), " ", pausaIcono(X.skusDe(p.sku))),
+      porMP ? h("td", { class: "num", text: `${fN(nVenta.get(p.sku) || 0)} / ${fN(c ? c.hijos.length : 0)}` }) : h("td", { class: "ink2", text: d ? d.codigo : "–" }),
+      enSku ? null : h("td", { class: "num", text: fN(p.us) }),
+      h("td", { class: "num" }, h("div", { text: X.fmt(p.uv) }), e ? h("div", { class: "mpsub", text: e }) : null),
+      h("td", { class: "num", text: fP(r.tot.uv ? p.uv / r.tot.uv : null) }), h("td", { class: "num", text: X.fmt(p.v30) }), h("td", { class: "num", text: fD(p.ultima) }));
+    if (cod) tr.addEventListener("click", () => setSelMP(cod));
+    return tr;
+  };
+  const totales = h("div", { class: "card" }, h("h2", { text: "Totales del período" }), h("p", { class: "sub", text: `${fD(r.desde)} a ${fD(r.fin)} · Canal: ${textoFiltro("canal", true)} · Envío: ${textoFiltro("envio", true)} · Precio: ${textoFiltro("precio", true)}.${porMP ? " Tocá una materia prima para ver su detalle." : ""}` }),
+    h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, COLS.map(([t, num, a]) => h("th", { class: num ? "num" : null }, t, ayuda(a || AYUDA[t]))))),
+      h("tbody", {}, r.porSku.map(filaTot)),
+      r.porSku.length > 1 ? h("tfoot", {}, h("tr", {}, h("td", { text: "Total" }), porMP ? h("td", { class: "num", text: fN(new Set([...X.conVenta].map((x) => x.split("\n")[1])).size) }) : h("td"), enSku ? null : h("td", { class: "num", text: fN(r.tot.us) }),
+        h("td", { class: "num" }, h("div", { text: X.fmt(r.tot.uv) }), eq(r.tot.uv) ? h("div", { class: "mpsub", text: eq(r.tot.uv) }) : null), h("td", { class: "num", text: "100 %" }), h("td", { class: "num", text: X.fmt(r.v30) }), h("td", { class: "num", text: fD(r.ultimaVenta) }))) : null)));
+  return [cajaAvisos, tiles, grafico, totales, tabla, h("p", { class: "seccion", text: "Todas las materias primas · a hoy, sin los filtros de arriba" })].filter(Boolean);
+}
+async function exportarDia() {
+  if (!window.XLSX) { alert("La librería de Excel todavía está cargando. Probá de nuevo en unos segundos."); return; }
+  try { await asegurarDatos(skusDia()); } catch (e) { alert("No se pudieron traer los datos: " + (e.message || e)); return; }
+  const X = calcularDia(), r = X.r, S = state.mp.mapeo.sync || {}, C = calcularMP(), n = (v) => +(v || 0).toFixed(4);
+  const multi = X.claves.length <= 60 ? X.claves : [], pubs = pubsPorDia(X.skusPub, r.dias.map((d) => d.fecha));
+  const aoa = [[`${APP.nombre} · materia prima por día`], ["Período", `${r.desde} a ${r.fin}`],
+    ...Object.entries(FILTROS).map(([k, F]) => [F.etiqueta, textoFiltro(k, true)]),
+    ["Medida", MEDIDAS_DIA[X.medida] + (X.medida === "uni" && X.unidad ? ` (${X.unidad})` : "")], ["Copia del Excel (SKU → materia prima)", fDT(S.ultimo_sync_at)],
+    ...(X.afuera.length ? [["No entran en esta medida", X.afuera.map((c) => nombreDia(c.clave)).join(" · ")]] : []), [],
+    [X.apilar === "mp" ? "Materia prima o SKU" : "SKU", ...(X.apilar === "mp" ? [] : ["Materia prima"]), "Unid. de SKU", `Vendido (${X.suf})`, `Por día 30 d (${X.suf})`, "Última venta"],
+    ...r.porSku.map((p) => [nombreDia(p.sku), ...(X.apilar === "mp" ? [] : [(C.directa.get(MP.normSku(valorClave(p.sku))) || {}).codigo || ""]), p.us, n(p.uv), n(p.v30), p.ultima || ""]),
+    ["Total", ...(X.apilar === "mp" ? [] : [""]), r.tot.us, n(r.tot.uv), n(r.v30), r.ultimaVenta || ""]];
+  const diar = [["Fecha", ...multi.map(nombreDia), `Total (${X.suf})`, "Unid. de SKU", "Ventas", `Full (${X.suf})`, "Vtas. mayoristas", `No válidas (${X.suf})`, "Ingreso bruto", "Cargos ML", "Ingreso neto", "Días seguidos sin venta", "Publicaciones ML", "Pub. ML pausadas"],
+    ...r.dias.map((d, i) => [d.fecha, ...multi.map((k) => n(d.porSku[k])), n(d.uv), d.us, d.ven, n(d.uvFull), d.venMay, n(d.unv), Math.round(d.ing), Math.round(d.car), Math.round(d.ing - d.car), d.racha, ...(pubs && pubs[i] ? [pubs[i].pubs, pubs[i].pau] : ["", ""])])];
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = [{ wch: 48 }, { wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, ws, "Totales"); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(diar), "Diario");
+  if (multi.length) XLSX.utils.book_append_sheet(wb, hojaPrecios(r, multi, (k) => nombreDia(k) + (esClaveMP(k) ? ` (por ${X.suf})` : "")), "Precios por día");
+  XLSX.writeFile(wb, `BaseDeVentas_MateriaPrima_${state.mp.dia.items.slice(0, 5).map((k) => valorClave(k).split(" ")[0].replace(/[^A-Za-z0-9_-]+/g, "")).join("-")}${state.mp.dia.items.length > 5 ? "-etc" : ""}_${r.fin}.xlsx`);
 }
 
 /* ---- modales ---- */
@@ -2394,7 +2877,7 @@ function vistaMP() {
     return [h("div", { class: "card empty" }, h("p", { text: "Cargando materias primas…" }))];
   }
   if (!state.refresco.auto) programarDeteccionExcel(); // el refresco automático no vuelve a leer el Excel
-  return M.sel ? vistaMPDetalle(M.sel) : vistaMPRanking();
+  return M.sel ? vistaMPDetalle(M.sel) : [...(M.mapeo.productos.length ? vistaDiaMP() : []), ...vistaMPRanking()];
 }
 function vistaMPRanking() {
   const M = state.mp, C = calcularMP(), R = M.rank, S = M.mapeo.sync || {};
@@ -2404,7 +2887,7 @@ function vistaMPRanking() {
   const busq = q ? busquedaMP() : null;
   if (busq && !state.refresco.auto) asegurarExcelVivo(); // el refresco automático (cada 2 min) no relee el Excel
   let vis = C.filas;
-  if (q) vis = vis.filter((f) => MP.normTxt(f.codigo).startsWith(q) || MP.normTxt(`${f.codigo} ${f.nombre}`).includes(q) || (f.m && f.m.sku && MP.normTxt(f.m.sku).includes(q))); // al buscar: en todas
+  if (q) vis = vis.filter((f) => coincide(`${f.codigo} ${f.nombre} ${(f.m && f.m.sku) || ""}`, q)); // al buscar: en todas
   else if (R.filtro === "con_consumo") vis = vis.filter((f) => f.u90 > 0);
   else if (R.filtro === "raiz") vis = vis.filter((f) => f.raiz && f.u90 > 0);
   else if (R.filtro === "incompletas") vis = vis.filter((f) => f.sinF90 > 0);
@@ -2468,7 +2951,8 @@ function vistaMPRanking() {
           : `Ventas válidas a hoy, con la cadena completa (un pliego suma las ventas de sus cortes, convertidas). Consumo en materias primas tal cual se compran (1 MP = lo que dice "Unidades por Paquete"); abajo, chico, en su unidad de consumo. "próximamente" = plana (falta la merma); "dudoso" = un dato del Excel no cierra. ` +
             (q ? `Buscando en todas las materias primas (el filtro no aplica): ${nf0.format(vis.length)} coinciden. Si pegás el código o el SKU exacto de una materia prima, ves todos sus SKUs de BASE GENERAL.`
               : `${fN(vis.length)} materias primas. Tocá una para ver su consumo, o pegá en el buscador el SKU de una materia prima para ver todos sus SKUs.`) })),
-        h("div", { class: "toolbar" }, buscador, q ? limpiarQ : filtroSel)),
+        h("div", { class: "toolbar" }, buscador, q ? limpiarQ : filtroSel,
+          q && !busq && vis.length && vis.length <= 12 ? h("button", { class: "btn sm primary", text: vis.length === 1 ? "Ver por día →" : `Ver estas ${vis.length} por día →`, onclick: () => verPorDia(vis.map((f) => claveMP(f.codigo))) }) : null)),
       busq ? panelBuscadorMP(busq) : [
         h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, thead), tbody)),
         vis.length > MAXF ? h("p", { class: "sub", style: "margin-top:8px", text: `Mostrando ${MAXF} de ${fN(vis.length)}. Usá el buscador para acotar.` }) : null,
@@ -2574,7 +3058,8 @@ function vistaMPDetalle(cod) {
       h("div", { class: "card-head" },
         h("div", {}, h("h2", {}, h("span", { class: "mpname" }, h("b", { text: cod }), h("span", { class: "nm2", text: f.nombre !== cod ? f.nombre : "" }))),
           h("p", { class: "sub", text: `${enMP ? `Consumo en materias primas (${f.equiv}, columna "Unidades por Paquete")` : `Consumo en ${f.unidad}${f.modo === "plana" ? ", sin merma" : ""}`}${m ? "" : " · esta materia prima no está en la hoja MATERIA PRIMA"} · ventas válidas a hoy, todos los canales.` })),
-        h("div", { class: "toolbar" }, volver, h("button", { class: "btn", text: "Excel ↓", onclick: () => exportarMP(cod) }))),
+        h("div", { class: "toolbar" }, volver, h("button", { class: "btn", text: "Excel ↓", onclick: () => exportarMP(cod) }),
+          C.porCodigo.has(cod) ? h("button", { class: "btn primary", text: "Ver por día →", onclick: () => verPorDia([claveMP(cod)]) }) : null)),
       rel.childNodes.length ? rel : null),
     enMP ? null : h("div", { class: "banner" }, f.modo === "dudoso" ? tag("down", "warn", "Dudoso:") : h("b", { text: "Próximamente:" }), " " + f.motivo + (f.modo === "dudoso" ? ` Mientras tanto, el consumo se muestra en ${f.unidad.replace(/\.$/, "")}.` : "")),
     tiles,
@@ -2644,9 +3129,10 @@ const FUNCIONAMIENTO = [
     "• Si no elegís ningún SKU, Resumen, Mensual y Diario muestran el total de todos los SKUs juntos (sin reposición, que es por producto).",
     "• SKUs: buscá por cualquier parte del texto o por el título de la publicación. Cada coincidencia tiene una casilla: tildá o destildá las que quieras sin que se cierre la lista, o usá \"Tildar todas\" (ej. escribí \"i s a v\" o \"208\" y traés todos). \"Listo\" o Escape cierra la lista.",
     "• Período: 90 días, 6 meses, 12 meses, todo, o un rango. Por defecto corta HOY, con el día en curso incluido: a la mañana, unidades por día, días sin venta y quiebre estimado dan más bajos/peores. Para ver solo días completos, usá Rango con hasta = ayer.",
-    "• Canal: todos, solo Mercado Libre, solo tienda o solo mostrador.",
-    "• Envío: Full (sale del depósito de ML), Colecta, Flex o Acuerdo con el comprador. La tienda y el mostrador no tienen tipo de envío de ML: con un envío elegido, quedan afuera.",
-    "• Precio: solo ventas mayoristas (cobradas con precio por cantidad, escalones de ML) o sin mayoristas. ML marca esas órdenes y solo las aplica a compradores empresa.",
+    "• Canal, Envío y Precio: son desplegables con casillas. Tildá o destildá las que quieras, en cualquier combinación (ej. Mercado Libre + Mostrador, sin la tienda). \"Todos\" tilda o destilda todo; \"solo este\" deja una sola. El botón dice qué está tildado y queda marcado cuando hay algo filtrado.",
+    "• Envío: Full (sale del depósito de ML), Colecta, Flex y Acuerdo con el comprador. \"Otro o sin dato (ML)\" son ventas de Mercado Libre sin un tipo de envío conocido (sobre todo reportes viejos). \"Tienda y mostrador\" son las que no tienen envío de ML: destildala si querés ver solo envíos de Mercado Libre.",
+    "• Precio: Mayorista son las ventas cobradas con precio por cantidad (escalones de ML). ML marca esas órdenes y solo las aplica a compradores empresa.",
+    "• En la pestaña Materia prima, el buscador de arriba busca materias primas y SKUs, y estos filtros valen para el gráfico por día.",
     "• El link del navegador guarda lo que elegiste: si lo compartís, el otro ve lo mismo.",
   ]],
   ["Pestaña Inicio", [
@@ -2656,6 +3142,8 @@ const FUNCIONAMIENTO = [
     "Tildá SKUs y tocá \"Analizar\" (o doble clic en la fila).",
   ]],
   ["Pestaña Materia prima", [
+    "• Ventas por día (arriba de todo): en el buscador de arriba escribí una materia prima o un SKU (ej. \"cal mensual\"), tildá los que quieras o \"Tildar todas\", y ves el mismo gráfico y la misma tabla de la pestaña Diario, en materia prima. Si tildás una materia prima, entran todos sus SKUs; también podés tildar SKUs sueltos. Valen Período, Canal, Envío y Precio.",
+    "• \"Medir en\": materias primas tal cual se compran (ej. bultos de 1.000 calendarios), la unidad de consumo (calendarios, hojas, metros) o los SKUs vendidos sin convertir. \"Apilar por\": un color por materia prima o por SKU. \"Excel ↓\" baja lo que estás viendo. Las planas y las dudosas solo se pueden ver en unidad de consumo o en SKUs.",
     "Para entrar por la materia prima: elegís un papel, tinta, imán, tela, etc. y ves qué SKUs la usan, cuánto vendió cada uno y cuánta materia prima consumieron esas ventas.",
     "• Cadena completa: si una materia prima sale de otra (ej. la 588, Kraft A4, sale del pliego 58: 16 A4 por pliego), las ventas del A4 también cuentan en el pliego, convertidas a pliegos.",
     "• Consumo en materias primas = unidades vendidas × factor ÷ Unidades por Paquete. El factor (Cant. Unidades Total ÷ Division Cantidad del Padre ÷ Cantidad del Padre en BASE GENERAL y, en cada salto de la cadena, ÷ Dividendo materia prima) da el consumo en la unidad de la materia prima: paquetes, hojas, metros. \"Unidades por Paquete\" (columna L de MATERIA PRIMA) dice cuántas de esas trae 1 materia prima tal cual se compra. Ej.: vender 1 \"15\" = 1 paquete de 20 de la 339; la 339 trae 50 paquetes → 0,02 MP. Al lado, chico, va el consumo en su unidad.",
@@ -2663,7 +3151,7 @@ const FUNCIONAMIENTO = [
     "• \"dudoso\": la materia prima tiene \"Unidades por Paquete\" vacía o que no es un número, o un SKU de bulto cerrado (\"BC\") que no da 1 materia prima entera. No se muestra el consumo en materias primas (sí en su unidad) y aparece en los avisos del Excel para que Stock lo corrija. El recuadro \"Materias primas dudosas\" las filtra.",
     "• Buscador: escribí o pegá el código (339), el SKU de la materia prima tal cual está en el Excel (ej. \"339 - P F B 200g A4 x 20hjs - Global\", columna sku de MATERIA PRIMA o \"SKU MATERIA PRIMA\" de BASE GENERAL) o parte del nombre. Si apunta a una sola materia prima, aparecen TODOS los SKUs de BASE GENERAL que la usan, vendan o no: los directos (\"codigo mat prima\") y los de la cadena (cortes y derivados), con su fila del Excel y sus ventas. Botones: copiar la lista, bajarla a Excel, verla en Resumen o ir al consumo. Si pegás el SKU de un producto, te muestra los de su materia prima. Mientras buscás, el filtro de la derecha no aplica: busca en todas.",
     "• El buscador lee el Excel EN VIVO: en la PC que tiene abiertos el \"ver. octubre\" y calendarios-agente.exe, lo vuelve a leer si la última lectura tiene más de 1 minuto (o con \"↻ Releer Excel\"). Si no puede (otra PC, celular, Excel o agente cerrados), usa la copia guardada y lo dice arriba de la lista, con su fecha. Si el Excel tiene SKUs que la copia todavía no tiene, los marca \"nuevo\": el ranking y el consumo los suman recién cuando se guarda la copia.",
-    "• El ranking es a hoy (30 y 90 días) y no depende del período ni del canal de arriba. Tocá una materia prima para ver el detalle: consumo por mes, de qué sale, qué alimenta y sus SKUs con el consumo de cada uno. \"Ver estos SKUs en Resumen\" los lleva al análisis de siempre (ahí sí valen los filtros).",
+    "• El ranking y el detalle son a hoy (30 y 90 días) y no dependen de los filtros de arriba. Tocá una materia prima para ver el detalle: consumo por mes, de qué sale, qué alimenta y sus SKUs con el consumo de cada uno. \"Ver estos SKUs en Resumen\" los lleva al análisis de siempre (ahí sí valen los filtros).",
     "• \"SKUs vendidos sin materia prima\" lista lo que no se puede convertir (falta en el Excel o le falta un dato). Copiá la lista y pasásela a Stock para completar el Excel.",
     "• Una ⚠ en el consumo indica SKUs vendidos sin factor: su consumo no se suma hasta corregir el Excel.",
   ]],
@@ -2683,6 +3171,10 @@ const FUNCIONAMIENTO = [
   ["Pestañas Mensual y Diario", [
     "Gráfico y tabla por mes o por día, apilados por SKU. Pasá el mouse sobre las barras para ver los números.",
     `En Diario, las bandas y filas rojas son ${UMBRALES.rachaDias} o más días seguidos sin venta: probables quiebres de stock o publicaciones pausadas.`,
+    "Precio del momento de la venta: al pasar el mouse por un día, cada SKU muestra a cuánto se cobró la unidad (promedio de las ventas de ese día, con promos y precios por cantidad incluidos). En la tabla está la columna \"Precio prom.\" y en el Excel la hoja \"Precios por día\". En Materia prima, apilado por materia prima, es lo cobrado por cada materia prima o unidad.",
+    "⏸ Publicaciones pausadas (Diario y gráfico por día de Materia prima): la tira \"⏸ ML\", debajo de las barras, muestra qué parte de las publicaciones de Mercado Libre de esos SKUs estaba pausada cada día. Cuanto más llena, más pausadas; roja = todas. Al pasar el mouse dice cuántas y qué SKUs quedaron sin ninguna activa. Así se distingue una caída de demanda de una publicación pausada.",
+    "Arriba del gráfico está cómo están hoy y el botón \"Ver publicaciones\": cada MLA con su estado, desde cuándo y si tiene stock cargado (si tiene stock, la pausó alguien y no se reactiva sola). Un ⏸ al lado de un SKU o materia prima = todas sus publicaciones pausadas hoy.",
+    "De dónde sale: del estado de cada publicación que se lee de Mercado Libre todas las mañanas, desde el 02/11/2026, más las pausas y reactivaciones hechas en la app de Promos (con hora y usuario). Lo que se pausa directo en Mercado Libre se ve al día siguiente. La tienda online y el mostrador no tienen este dato.",
   ]],
   ["Pestaña Datos", [
     "Arriba, el estado de la conexión con Tienda Nube: si está conectada, cuándo sincronizó por última vez y si los avisos instantáneos están activos. Si dice \"Atrasada\" o \"Con error\", avisale a gerencia o cargá un ticket.",
@@ -2696,7 +3188,7 @@ const FUNCIONAMIENTO = [
     "Cada ticket tiene su historial (creación, cambios de estado, comentarios), que no se puede editar ni borrar. Solo quienes tienen permiso de gestión cambian estado o prioridad.",
   ]],
   ["Excel", [
-    "El botón Excel descarga Resumen, Mensual y Diario de los SKUs, período y canal que estés mirando.",
+    "El botón Excel descarga Resumen, Mensual y Diario de los SKUs, período y filtros que estés mirando. En Materia prima, descarga las ventas por día de lo elegido o el detalle de la materia prima abierta.",
   ]],
   ["Límites conocidos", [
     "• El mostrador tiene datos desde el 23/11/2026 (y completos desde el 27/11). Hasta fines de febrero de 2027, sus promedios de 90 días dan más bajos de lo real: para el mostrador mirá los de 30 días, confiables desde el 27/12.",
@@ -2733,7 +3225,7 @@ function contextoTecnico() {
   return {
     app: APP.id, version: APP.version, url: location.href, pestana: state.tab, online: navigator.onLine,
     navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height}`, fecha_local: new Date().toLocaleString("es-AR"),
-    seleccion: state.seleccion.slice(0, 20), materia_prima: state.mp.sel, excel_mp: state.mp.excel.estado, periodo: state.periodo, canal: state.canal, envio: state.envio, mayorista: state.mayorista, errores_recientes: erroresRecientes.slice(-10),
+    seleccion: state.seleccion.slice(0, 20), materia_prima: state.mp.sel, excel_mp: state.mp.excel.estado, periodo: state.periodo, mp_por_dia: state.mp.dia.items.slice(0, 20), canal: textoFiltro("canal", true), envio: textoFiltro("envio", true), mayorista: textoFiltro("precio", true), errores_recientes: erroresRecientes.slice(-10),
   };
 }
 function agregarCapturas(files) {
@@ -2909,7 +3401,7 @@ async function abrirTicket(id) {
 }
 
 /* ===================== Render ===================== */
-let ultimo = null;
+let ultimo = null, turnoRender = 0;
 async function render() {
   try { await renderInterno(); }
   catch (e) {
@@ -2925,26 +3417,38 @@ async function renderInterno() {
   // filtros
   for (const b of document.querySelectorAll("#segPeriodo button")) b.setAttribute("aria-pressed", String(b.dataset.p === state.periodo));
   $("#customRange").classList.toggle("hidden", state.periodo !== "custom");
-  $("#fCanal").value = state.canal; $("#fEnvio").value = state.envio; $("#fMayorista").value = state.mayorista;
+  pintarFiltros();
   renderChips();
   const enInicio = ["inicio", "mp", "datos", "tickets"].includes(state.tab);
-  $("#segPeriodo").parentElement.style.opacity = enInicio ? 0.45 : 1;
-  for (const id of ["#fCanal", "#fEnvio", "#fMayorista"]) $(id).parentElement.style.opacity = enInicio ? 0.45 : 1;
-  $("#segPeriodo").parentElement.title = enInicio ? "Período, canal, envío y precio aplican a Resumen, Mensual y Diario." : "";
-  $("#btnExport").title = state.tab === "mp" && state.mp.sel ? "Descargar en Excel los SKUs y el consumo de esta materia prima" : "Descargar Resumen, Mensual y Diario en Excel";
+  const M = state.mp, porDia = state.tab === "mp" && !M.sel && M.dia.items.length > 0; // Materia prima con algo elegido: ahí los filtros sí valen
+  const grupos = [$("#segPeriodo").parentElement, ...[...document.querySelectorAll(".fmulti")].map((x) => x.parentElement)];
+  for (const g of grupos) { g.style.opacity = enInicio && !porDia ? 0.45 : 1; g.title = enInicio && !porDia ? "Período, Canal, Envío y Precio valen en Resumen, Mensual, Diario y en el gráfico por día de Materia prima." : ""; }
+  $("#btnExport").title = state.tab === "mp" && M.sel ? "Descargar en Excel los SKUs y el consumo de esta materia prima" : porDia ? "Descargar en Excel la materia prima por día" : "Descargar Resumen, Mensual y Diario en Excel";
 
-  const m = main();
+  const m = main(), turno = ++turnoRender; // si mientras se traen datos se pidió otra pantalla, la vieja no se dibuja
+  m.classList.remove("loading");
   if (state.tab === "datos") { m.replaceChildren(...vistaDatos()); return; }
   if (state.tab === "tickets") { m.replaceChildren(...vistaTickets()); return; }
-  if (state.tab === "mp") { m.replaceChildren(...vistaMP().filter(Boolean)); return; }
+  if (state.tab === "mp") {
+    const skus = porDia ? skusDia() : [], skusP = porDia ? skusPubDia() : [];
+    if (faltanDatos(skus) || faltanPubs(skusP)) {
+      m.classList.add("loading");
+      try { await Promise.all([asegurarDatos(skus), asegurarPubs(skusP)]); M.dia.error = null; } catch (e) { M.dia.error = e; }
+      if (turno !== turnoRender) return;
+      m.classList.remove("loading"); renderChips();
+    } else M.dia.error = null;
+    m.replaceChildren(...vistaMP().filter(Boolean)); return;
+  }
   if (enInicio) { m.replaceChildren(...vistaInicio()); return; }
   m.classList.add("loading");
-  try { await asegurarDatos(selEf()); }
-  catch (e) { m.classList.remove("loading"); m.replaceChildren(vacio("No se pudieron traer los datos", e.message || String(e))); return; }
-  m.classList.remove("loading");
+  const conPubs = state.tab === "diario" && faltanPubs(selEf());
+  try { await Promise.all([asegurarDatos(selEf()), conPubs ? asegurarPubs(selEf()) : null]); }
+  catch (e) { if (turno !== turnoRender) return; m.classList.remove("loading"); m.replaceChildren(vacio("No se pudieron traer los datos", e.message || String(e), h("button", { class: "btn", text: "Reintentar", onclick: () => render() }))); return; }
+  if (turno !== turnoRender) return;
+  m.classList.remove("loading"); if (conPubs) renderChips();
   const r = calcular();
   ultimo = r;
-  if (!r.hayDatos) { m.replaceChildren(vacio("Sin ventas", "No hay ventas para estos SKUs con el canal elegido.")); return; }
+  if (!r.hayDatos) { m.replaceChildren(vacioPorFiltros("estos SKUs")); return; }
   const vista = { resumen: vistaResumen, mensual: vistaMensual, diario: vistaDiario }[state.tab] || vistaResumen;
   m.replaceChildren(...vista(r).filter(Boolean));
 }
@@ -2960,97 +3464,148 @@ function toggleSku(sku, on) {
   render();
 }
 function renderChips() {
-  const c = $("#chips"); c.textContent = "";
-  for (const k of state.seleccion) {
-    c.append(h("span", { class: "chip", title: k + (nombreSku(k) ? "\n" + nombreSku(k) : "") },
-      h("span", { class: "dot", style: `background:${colorSku(k)}` }), h("span", { class: "t" }, h("b", { text: k })),
-      h("button", { "aria-label": "Quitar " + k, text: "×", onclick: () => toggleSku(k, false) })));
+  const c = $("#chips"), P = picker(), lista = P.lista(); c.textContent = "";
+  $("#pickLabel").textContent = P.etiqueta;
+  const inp = $("#pickInput"); if (inp.placeholder !== P.ayuda) { inp.placeholder = P.ayuda; inp.setAttribute("aria-label", P.ayuda); }
+  for (const k of lista) {
+    const t = P.nombre(k);
+    c.append(h("span", { class: "chip", title: P.detalle(k) },
+      h("span", { class: "dot", style: `background:${P.color(k)}` }), h("span", { class: "t" }, h("b", { text: t })), pausaIcono(P.skusDe(k)),
+      h("button", { "aria-label": "Quitar " + t, text: "×", onclick: () => { P.sacar(k); render(); } })));
   }
-  if (!state.seleccion.length) c.append(h("span", { class: "muted", style: "font-size:13px", text: "Todos los SKUs" }));
-  $("#btnClear").classList.toggle("hidden", state.seleccion.length < 2);
+  if (!lista.length) c.append(h("span", { class: "muted", style: "font-size:13px", text: P.vacio }));
+  $("#btnClear").classList.toggle("hidden", lista.length < 2);
 }
 
-/* ===================== Buscador de SKUs ===================== */
+/* ===================== Buscador de arriba (SKUs, o materias primas en esa pestaña) ===================== */
+/** true si el texto contiene todas las palabras buscadas, en cualquier orden y sin importar acentos ("cal mensual" encuentra "Cal BI Mensual"). */
+const coincide = (texto, q) => {
+  const t = MP.normTxt(texto), n = MP.normTxt(q); if (t.includes(n)) return true;
+  return n.split(" ").every((x) => new RegExp((/^\d/.test(x) ? "(?<!\\d)" : "") + escRe(x) + (/\d$/.test(x) ? "(?!\\d)" : "")).test(t)); // "x2" no coincide con "x250"
+};
+/* Qué busca y qué tilda según la pestaña. buscar(q) devuelve grupos { titulo, total, opts: [{ key, label, nombre, sub, fija }] };
+   fija = ya está incluida por otra cosa tildada (no se puede tocar). */
+const PICK_MAX = 60;
+const PICK = {
+  sku: {
+    etiqueta: "SKUs", ayuda: "Agregar SKU (número o nombre)…", vacio: "Todos los SKUs", skusDe: (k) => [k],
+    lista: () => state.seleccion, elegido: (k) => state.seleccion.includes(k), nombre: (k) => k, detalle: (k) => k + (nombreSku(k) ? "\n" + nombreSku(k) : ""), color: colorSku,
+    poner: (k) => { state.seleccion.push(k); },
+    sacar: (k) => { const i = state.seleccion.indexOf(k); if (i >= 0) state.seleccion.splice(i, 1); state.colorDe.delete(k); },
+    limpiar: () => { state.seleccion = []; state.colorDe.clear(); },
+    buscar(q) {
+      const todas = buscarSkus(q);
+      return [{ titulo: null, total: todas.length, opts: todas.slice(0, PICK_MAX).map((c) => ({ key: c.sku_base, label: c.sku_base, nombre: c.titulo || "", sub: fN(c.unid_30) + " u/30d" })) }];
+    },
+  },
+  mp: {
+    etiqueta: "Materia prima", ayuda: "Agregar materia prima o SKU…", vacio: "Elegí materias primas o SKUs para ver sus ventas por día",
+    skusDe: (k) => (!esClaveMP(k) ? [valorClave(k)] : state.mp.cargado ? (componentesDia().find((c) => c.clave === k) || { pub: [] }).pub : []),
+    lista: () => state.mp.dia.items, elegido: (k) => state.mp.dia.items.includes(k), nombre: nombreDia, color: colorDia,
+    detalle: (k) => nombreDia(k) + (esClaveMP(k) ? "\nMateria prima: suma todos sus SKUs" : "\nSKU suelto"),
+    poner: ponerDia, sacar: sacarDia, limpiar: () => { state.mp.dia.items = []; state.mp.dia.colorDe.clear(); },
+    buscar(q) {
+      if (!state.mp.cargado) return [{ titulo: null, total: 0, opts: [], aviso: state.mp.error ? "No se pudo cargar la materia prima" : "Cargando materias primas…" }];
+      const C = calcularMP(), n = MP.normTxt(q), rango = (f) => (MP.normTxt(f.codigo) === n ? 0 : MP.normTxt(f.codigo).startsWith(n) ? 1 : 2);
+      const mps = C.filas.filter((f) => coincide(`${f.codigo} ${f.nombre} ${(f.m && f.m.sku) || ""}`, q)).sort((a, b) => rango(a) - rango(b) || b.u90 - a.u90);
+      const skus = buscarSkus(q), skuPrimero = skus.length && MP.normTxt(skus[0].sku_base).startsWith(n) && !(mps.length && rango(mps[0]) < 2); // escribió un SKU, no un código de MP
+      const grupos = [
+        { titulo: "Materias primas", total: mps.length, opts: mps.slice(0, PICK_MAX).map((f) => ({ key: claveMP(f.codigo), label: (f.m && f.m.sku) || f.codigo, nombre: `${fN(f.nVenta)} de ${fN(f.nSkus)} SKUs con venta en 90 d${f.equiv ? ` · ${f.equiv}` : ""}`,
+          sub: f.modo === "mp" ? `${fMP(f.mp30)} MP/30d` : `${fC(f.c30)} ${f.unidad}/30d` })) },
+        { titulo: "SKUs sueltos", total: skus.length, opts: skus.slice(0, PICK_MAX).map((c) => {
+          const a = C.directa.get(MP.normSku(c.sku_base)), por = cubiertoPor(c.sku_base);
+          return { key: claveSKU(c.sku_base), label: c.sku_base, nombre: a ? `Usa la ${a.codigo} · ${descMP(state.mp.materias.get(a.codigo), a.codigo)}` : "Sin materia prima en el Excel", sub: por ? `incluido en ${por}` : fN(c.unid_30) + " u/30d", fija: !!por };
+        }) },
+      ];
+      return (skuPrimero ? grupos.reverse() : grupos).filter((g) => g.total);
+    },
+  },
+};
+const picker = () => PICK[state.tab === "mp" ? "mp" : "sku"];
+/** SKUs del catálogo que coinciden: exactos, los que empiezan igual y después el resto (por ventas). */
+function buscarSkus(texto) {
+  const sinEsp = (x) => x.toLowerCase().replace(/\s+/g, ""), q = texto.trim().toLowerCase(), qs = sinEsp(q);
+  const exact = [], pref = [], cont = [];
+  for (const c of state.catalogo) {
+    const k = c.sku_base.toLowerCase();
+    if (k === q || sinEsp(k) === qs) exact.push(c);
+    else if (k.startsWith(q) || sinEsp(k).startsWith(qs)) pref.push(c);
+    else if (sinEsp(k).includes(qs) || coincide(`${c.sku_base} ${c.titulo || ""}`, q)) cont.push(c);
+  }
+  const byU = (a, b) => b.unid_90 - a.unid_90;
+  return [...exact, ...pref.sort(byU), ...cont.sort(byU)];
+}
+let rebuscarPicker = null; // repite la búsqueda abierta (cuando terminan de cargar las materias primas)
 function initPicker() {
   const inp = $("#pickInput"), list = $("#pickList");
-  const MAX_OPC = 60;
-  let opts = [], act = 0, total = 0;
-  const sinEsp = (x) => x.toLowerCase().replace(/\s+/g, "");
-  const elegido = (k) => state.seleccion.includes(k);
+  let grupos = [], act = 0, P = picker();
+  const opts = () => grupos.flatMap((g) => g.opts);
+  const marcada = (o) => o.fija || P.elegido(o.key);
   // tildar / destildar sin cerrar la lista ni borrar lo que escribiste
-  const alternar = (k) => {
-    if (elegido(k)) { state.seleccion.splice(state.seleccion.indexOf(k), 1); state.colorDe.delete(k); }
-    else state.seleccion.push(k);
-    render(); pintar();
+  const cambio = () => { render(); grupos = P.buscar(inp.value.trim()); pintar(); };
+  const alternar = (o) => { if (o.fija) return; if (P.elegido(o.key)) P.sacar(o.key); else P.poner(o.key); cambio(); };
+  const alternarTodos = (g) => {
+    const libres = g.opts.filter((o) => !o.fija), todos = libres.every((o) => P.elegido(o.key));
+    for (const o of libres) { if (todos) P.sacar(o.key); else if (!P.elegido(o.key)) P.poner(o.key); }
+    cambio();
   };
-  const alternarTodos = () => {
-    const todos = opts.every((o) => elegido(o.key));
-    for (const o of opts) {
-      if (todos && elegido(o.key)) { state.seleccion.splice(state.seleccion.indexOf(o.key), 1); state.colorDe.delete(o.key); }
-      if (!todos && !elegido(o.key)) state.seleccion.push(o.key);
-    }
-    render(); pintar();
+  const cabecera = (g, primera) => {
+    const libres = g.opts.filter((o) => !o.fija), nSel = g.opts.filter(marcada).length, todos = libres.length > 0 && libres.every((o) => P.elegido(o.key));
+    return h("div", { class: "pick-head" },
+      h("span", { class: "muted" }, g.titulo ? h("b", { text: g.titulo + " · " }) : null, `${g.total > g.opts.length ? `${g.opts.length} de ${nf0.format(g.total)}` : nf0.format(g.opts.length)} coincidencia${g.opts.length === 1 ? "" : "s"} · ${nSel} tildada${nSel === 1 ? "" : "s"}`),
+      libres.length > 1 ? h("button", { type: "button", class: "btn sm ghost", onmousedown: (e) => { e.preventDefault(); alternarTodos(g); }, text: todos ? "Destildar todas" : "Tildar todas" }) : null,
+      primera ? h("button", { type: "button", class: "btn sm", onmousedown: (e) => { e.preventDefault(); cerrar(); }, text: "Listo" }) : null);
   };
   const pintar = (porTeclado = false) => {
-    const scroll = list.scrollTop;
+    const scroll = list.scrollTop, escrito = !!inp.value.trim();
     list.textContent = "";
-    if (!opts.length) { list.classList.toggle("hidden", !inp.value.trim()); if (inp.value.trim()) list.append(h("div", { class: "pick-head muted", text: "Sin coincidencias" })); return; }
-    const nSel = opts.filter((o) => elegido(o.key)).length;
-    const todos = nSel === opts.length;
-    list.append(h("div", { class: "pick-head" },
-      h("span", { class: "muted", text: `${total > opts.length ? `${opts.length} de ${nf0.format(total)}` : nf0.format(opts.length)} coincidencia${opts.length === 1 ? "" : "s"} · ${nSel} tildada${nSel === 1 ? "" : "s"}` }),
-      opts.length > 1 ? h("button", { type: "button", class: "btn sm ghost", onmousedown: (e) => { e.preventDefault(); alternarTodos(); }, text: todos ? "Destildar todas" : "Tildar todas" }) : null,
-      h("button", { type: "button", class: "btn sm", onmousedown: (e) => { e.preventDefault(); cerrar(); }, text: "Listo" })));
-    opts.forEach((o, i) => {
-      const chk = h("input", { type: "checkbox", tabindex: -1, "aria-hidden": "true" }); chk.checked = elegido(o.key);
-      const b = h("button", { type: "button", class: "pick-opt" + (i === act ? " act" : "") + (chk.checked ? " on" : ""), role: "option", "aria-selected": String(chk.checked),
-        onmousedown: (e) => { e.preventDefault(); act = i; alternar(o.key); } },
-        chk, h("span", { class: "pk" }, h("span", { class: "sku", text: o.label }), o.nombre ? h("span", { class: "nm", text: o.nombre }) : null), h("span", { class: "muted", text: o.sub }));
-      list.append(b);
+    if (!opts().length) { list.classList.toggle("hidden", !escrito); if (escrito) list.append(h("div", { class: "pick-head muted", text: (grupos[0] && grupos[0].aviso) || "Sin coincidencias" })); return; }
+    let i = 0;
+    grupos.forEach((g, gi) => {
+      list.append(cabecera(g, gi === 0));
+      for (const o of g.opts) {
+        const n = i++, chk = h("input", { type: "checkbox", tabindex: -1, "aria-hidden": "true" }); chk.checked = marcada(o);
+        list.append(h("button", { type: "button", class: "pick-opt" + (n === act ? " act" : "") + (chk.checked ? " on" : ""), role: "option", "aria-selected": String(chk.checked), disabled: !!o.fija,
+          onmousedown: (e) => { e.preventDefault(); act = n; alternar(o); } },
+          chk, h("span", { class: "pk" }, h("span", { class: "sku", text: o.label }), o.nombre ? h("span", { class: "nm", text: o.nombre }) : null), h("span", { class: "muted", text: o.sub })));
+      }
     });
     list.classList.remove("hidden");
     list.scrollTop = scroll;
     if (porTeclado) { const a = list.querySelector(".pick-opt.act"); if (a) a.scrollIntoView({ block: "nearest" }); }
   };
   const buscar = () => {
-    const q = inp.value.trim().toLowerCase(), qs = sinEsp(q);
-    if (!q) { opts = []; total = 0; pintar(); return; }
-    const exact = [], pref = [], cont = [];
-    const op = (c) => ({ key: c.sku_base, label: c.sku_base, nombre: c.titulo || "", u: c.unid_90, sub: fN(c.unid_30) + " u/30d" });
-    for (const c of state.catalogo) {
-      const k = c.sku_base.toLowerCase();
-      if (k === q || sinEsp(k) === qs) exact.push(op(c));
-      else if (k.startsWith(q) || sinEsp(k).startsWith(qs)) pref.push(op(c));
-      else if (k.includes(q) || sinEsp(k).includes(qs) || (c.titulo || "").toLowerCase().includes(q)) cont.push(op(c));
-    }
-    const byU = (a, b) => b.u - a.u;
-    const todas = [...exact, ...pref.sort(byU), ...cont.sort(byU)];
-    total = todas.length; opts = todas.slice(0, MAX_OPC); act = 0; list.scrollTop = 0; pintar();
+    P = picker(); const q = inp.value.trim();
+    grupos = q ? P.buscar(q) : []; act = 0; list.scrollTop = 0; pintar();
   };
-  const cerrar = () => { list.classList.add("hidden"); inp.value = ""; opts = []; inp.blur(); };
+  const cerrar = () => { list.classList.add("hidden"); inp.value = ""; grupos = []; inp.blur(); };
+  rebuscarPicker = () => { if (document.activeElement === inp && inp.value.trim()) buscar(); };
   inp.addEventListener("input", buscar);
   inp.addEventListener("focus", buscar);
   inp.addEventListener("blur", () => setTimeout(() => list.classList.add("hidden"), 150));
+  list.addEventListener("mousedown", (e) => e.preventDefault()); // tocar un renglón fijo o el borde no cierra la lista
   inp.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown") { act = Math.min(opts.length - 1, act + 1); pintar(true); e.preventDefault(); }
+    const n = opts().length;
+    if (e.key === "ArrowDown") { act = Math.min(n - 1, act + 1); pintar(true); e.preventDefault(); }
     else if (e.key === "ArrowUp") { act = Math.max(0, act - 1); pintar(true); e.preventDefault(); }
-    else if (e.key === "Enter" && opts[act]) { alternar(opts[act].key); e.preventDefault(); }
+    else if (e.key === "Enter" && opts()[act]) { alternar(opts()[act]); e.preventDefault(); }
     else if (e.key === "Escape") { cerrar(); }
   });
 }
 
 /* ===================== Exportar Excel ===================== */
+/** Precio cobrado por unidad, por día y por SKU (o materia prima). Vacío = sin ventas ese día. */
+const hojaPrecios = (r, claves, nombre) => XLSX.utils.aoa_to_sheet([["Precio cobrado por unidad (promedio del día, ARS nominales)"], ["Fecha", ...claves.map(nombre)],
+  ...r.dias.map((d) => [d.fecha, ...claves.map((k) => { const v = precioDia(d, k); return v === null ? "" : Math.round(v); })])]);
 async function exportar() {
   if (!window.XLSX) { alert("La librería de Excel todavía está cargando. Probá de nuevo en unos segundos."); return; }
-  try { await asegurarDatos(selEf()); } catch (e) { alert("No se pudieron traer los datos: " + (e.message || e)); return; }
-  const r = calcular();
+  try { await Promise.all([asegurarDatos(selEf()), asegurarPubs(selEf())]); } catch (e) { alert("No se pudieron traer los datos: " + (e.message || e)); return; }
+  const r = calcular(), pubs = pubsPorDia(selEf(), r.dias.map((d) => d.fecha));
   const wb = XLSX.utils.book_new();
   const skus = selEf();
   const res = [
-    ["Rotación · " + skus.join(" + ")],
-    ["Canal", state.canal === "todos" ? "Todos" : state.canal],
-    ["Envío", state.envio === "todos" ? "Todos" : state.envio],
-    ["Precio", { todos: "Todos", si: "Solo mayorista", no: "Sin mayorista" }[state.mayorista]],
+    [APP.nombre + " · " + skus.map(etiquetaSku).join(" + ")],
+    ...Object.entries(FILTROS).map(([k, F]) => [F.etiqueta, textoFiltro(k, true)]),
     ["Período", `${r.desde} a ${r.fin}`],
     [],
     ["Unidades vendidas", r.tot.uv],
@@ -3073,12 +3628,13 @@ async function exportar() {
   const multi = skus.length <= 12;
   const mens = [["Mes", ...(multi ? skus.map((k) => "Unid. " + etiquetaSku(k)) : []), "Unid. total", "Ventas", "Unid. Full", "Vtas. mayoristas", "No válidas", "Días con venta", "Días del período", "Unid./día", "Ingreso bruto", "Precio prom.", "Cargos ML %"],
     ...r.meses.map((m) => [fMes(m.mes), ...(multi ? skus.map((k) => m.porSku[k] || 0) : []), m.uv, m.ven, m.uvFull, m.venMay, m.unv, m.diasVenta, m.diasPer, +(m.uv / m.diasPer).toFixed(2), Math.round(m.ing), m.uv ? Math.round(m.ing / m.uv) : 0, m.ingML ? +(m.car / m.ingML).toFixed(4) : 0])];
-  const diar = [["Fecha", ...(multi ? skus.map((k) => "Unid. " + etiquetaSku(k)) : []), "Unid. total", "Ventas", "Unid. Full", "Vtas. mayoristas", "No válidas", "Ingreso bruto", "Cargos ML", "Ingreso neto", "Días seguidos sin venta"],
-    ...r.dias.map((d) => [d.fecha, ...(multi ? skus.map((k) => d.porSku[k] || 0) : []), d.uv, d.ven, d.uvFull, d.venMay, d.unv, Math.round(d.ing), Math.round(d.car), Math.round(d.ing - d.car), d.racha])];
+  const diar = [["Fecha", ...(multi ? skus.map((k) => "Unid. " + etiquetaSku(k)) : []), "Unid. total", "Ventas", "Unid. Full", "Vtas. mayoristas", "No válidas", "Precio prom.", "Ingreso bruto", "Cargos ML", "Ingreso neto", "Días seguidos sin venta", "Publicaciones ML", "Pub. ML pausadas"],
+    ...r.dias.map((d, i) => [d.fecha, ...(multi ? skus.map((k) => d.porSku[k] || 0) : []), d.uv, d.ven, d.uvFull, d.venMay, d.unv, d.uv ? Math.round(d.ing / d.uv) : "", Math.round(d.ing), Math.round(d.car), Math.round(d.ing - d.car), d.racha, ...(pubs && pubs[i] ? [pubs[i].pubs, pubs[i].pau] : ["", ""])])];
   XLSX.utils.book_append_sheet(wb, ws1, "Resumen");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mens), "Mensual");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(diar), "Diario");
-  XLSX.writeFile(wb, `Rotacion_${skus.slice(0, 5).join("-")}${skus.length > 5 ? "-etc" : ""}_${r.fin}.xlsx`);
+  if (multi && !esTodos()) XLSX.utils.book_append_sheet(wb, hojaPrecios(r, skus, etiquetaSku), "Precios por día");
+  XLSX.writeFile(wb, `BaseDeVentas_${skus.slice(0, 5).map((k) => (k === TODOS ? "Todos" : codigoSku(k).replace(/[^A-Za-z0-9_-]+/g, ""))).join("-")}${skus.length > 5 ? "-etc" : ""}_${r.fin}.xlsx`);
 }
 
 /* ===================== Refresco en vivo ===================== */
@@ -3090,6 +3646,7 @@ function usuarioOcupado() {
   if (Date.now() - ultimaTecla < REFRESCO.quietoSeg * 1000) return true;
   if (document.querySelector("dialog[open]") || popAbierto) return true;
   const pl = $("#pickList"); if (pl && !pl.classList.contains("hidden")) return true;
+  if (document.querySelector(".fmulti-list:not(.hidden)")) return true;
   if (matchMedia("(hover: hover)").matches && document.querySelector(".chart:hover")) return true; // en celular el "hover" queda pegado: no cuenta
   return false;
 }
@@ -3119,7 +3676,7 @@ async function refrescar({ manual = false } = {}) {
     // 1) catálogo: ranking de Inicio y de Materia prima (30/90 d contando hoy)
     await cargarCatalogo();
     // 2) series diarias: solo lo que está en uso (selección + total); lo demás se pide de nuevo si se vuelve a mirar
-    const enUso = () => new Set([...selEf().map(baseDe), TODOS]);
+    const enUso = () => new Set([...selEf().map(baseDe), TODOS, ...skusDia()]);
     const usar = enUso();
     const claves = [...state.cache.keys()].filter((k) => usar.has(k));
     const nuevas = claves.length ? await traerDiario(claves, desde) : new Map();
@@ -3133,6 +3690,13 @@ async function refrescar({ manual = false } = {}) {
     const sel = state.mp.sel, prev = sel && state.mp.mensual.get(sel);
     state.mp.mensual.clear(); if (prev) state.mp.mensual.set(sel, prev);
     if (state.tab === "mp" && sel && prev && prev.filas) await cargarMensualMP(sel, true);
+    // 4) estado de las publicaciones: cambia poco, se renueva cada PUBS_CFG.renovarMin (o con ↻)
+    const P = state.pubs;
+    if (P.ts && (manual || Date.now() - P.ts > PUBS_CFG.renovarMin * 60000)) {
+      const usarP = new Set([...enUso(), ...skusPubDia()]);
+      for (const k of [...P.mapa.keys()]) if (!usarP.has(k)) P.mapa.delete(k);
+      await asegurarPubs([...P.mapa.keys(), ...(P.total ? [TODOS] : [])], true);
+    }
     if (largo) R.ultimoLargo = Date.now();
     R.ultimoOk = Date.now(); R.error = null;
   } catch (e) {
@@ -3177,7 +3741,7 @@ async function entrar() {
   main().replaceChildren(h("div", { class: "card empty" }, h("p", { text: "Cargando catálogo…" })));
   const { data: ok, error } = await sb.rpc("puede_ver_rotacion");
   if (error || !ok) {
-    main().replaceChildren(vacio("Sin permiso", "Tu usuario no tiene acceso a Rotación. Pedile a gerencia que lo habilite (permiso ver_rotacion).", h("button", { class: "btn", onclick: salir, text: "Salir" })));
+    main().replaceChildren(vacio("Sin permiso", "Tu usuario no tiene acceso a BASE DE VENTAS. Pedile a gerencia que lo habilite (permiso ver_rotacion).", h("button", { class: "btn", onclick: salir, text: "Salir" })));
     return;
   }
   try { await cargarCatalogo(); }
@@ -3191,7 +3755,7 @@ async function entrar() {
   iniciarRefresco();
 }
 function mostrarLogin() { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#lEmail").focus(); }
-async function salir() { await sb.auth.signOut(); state.cache.clear(); Object.assign(state.mp, { cargado: false, arbol: [], mapeo: null, calc: null }); state.mp.mensual.clear(); mostrarLogin(); }
+async function salir() { await sb.auth.signOut(); state.cache.clear(); Object.assign(state.pubs, { mapa: new Map(), total: null, ts: 0, error: null, falta: false }); Object.assign(state.mp, { cargado: false, arbol: [], mapeo: null, calc: null }); state.mp.mensual.clear(); mostrarLogin(); }
 
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -3202,12 +3766,12 @@ $("#loginForm").addEventListener("submit", async (e) => {
   entrar();
 });
 $("#btnLogout").addEventListener("click", salir);
-$("#btnExport").addEventListener("click", () => (state.tab === "mp" && state.mp.sel ? exportarMP(state.mp.sel) : exportar()));
+$("#btnExport").addEventListener("click", () => (state.tab === "mp" && state.mp.sel ? exportarMP(state.mp.sel) : state.tab === "mp" && state.mp.dia.items.length ? exportarDia() : exportar()));
 $("#btnAyuda").addEventListener("click", mostrarFuncionamiento);
 $("#btnRefrescar").addEventListener("click", () => refrescar({ manual: true }));
 $("#freshHelp").append(ayuda("Hora del último recálculo de la base que lee la app. Las ventas de Mercado Libre entran cada 5 min y las de Tienda Nube al instante (o cada 10 min) y las del mostrador cada 10 min; la base se recalcula cada 2 min. La pantalla se actualiza sola cada 2 min, sin recargar; si estás escribiendo o tenés una ventana abierta, espera a que termines. ↻ trae lo nuevo en el momento. Si aparece ⚠, no se pudo actualizar: los números son los de la hora indicada y reintenta solo."));
 $("#versionTxt").textContent = "versión " + APP.version;
-$("#btnClear").addEventListener("click", () => { state.seleccion = []; state.colorDe.clear(); render(); });
+$("#btnClear").addEventListener("click", () => { picker().limpiar(); render(); });
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) irA(b.dataset.tab); });
 $("#segPeriodo").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-p]"); if (!b) return;
@@ -3217,12 +3781,10 @@ $("#segPeriodo").addEventListener("click", (e) => {
 });
 $("#fDesde").addEventListener("change", (e) => { state.desde = e.target.value || null; render(); });
 $("#fHasta").addEventListener("change", (e) => { state.hasta = e.target.value || null; render(); });
-$("#fCanal").addEventListener("change", (e) => { state.canal = e.target.value; render(); });
-$("#fEnvio").addEventListener("change", (e) => { state.envio = e.target.value; render(); });
-$("#fMayorista").addEventListener("change", (e) => { state.mayorista = e.target.value; render(); });
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (state.tab === "mensual" || state.tab === "diario") render(); }, 200); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (["mensual", "diario"].includes(state.tab) || (state.tab === "mp" && state.mp.dia.items.length)) render(); }, 200); });
 
 initPicker();
+initFiltros();
 leerHash();
 if (state.periodo === "custom") { $("#fDesde").value = state.desde || ""; $("#fHasta").value = state.hasta || ""; }
 sb.auth.getSession().then(({ data }) => (data.session ? entrar() : mostrarLogin()));
