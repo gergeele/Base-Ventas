@@ -233,25 +233,22 @@ ul.defs { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend .lista { gap: 4px; white-space: nowrap; } .legend .lista b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-#tt { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.24); padding: 12px 14px; font-size: 13.5px; min-width: 260px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
-#tt.fijo { pointer-events: auto; overflow: auto; border-color: var(--accent); padding-top: 0; }
-#tt.fijo .h { position: sticky; top: 0; left: 0; z-index: 2; background: var(--surface); height: 42px; margin: 0; }
-#tt.fijo th { position: sticky; top: 42px; z-index: 1; background: var(--surface); box-shadow: 0 1px 0 var(--axis); border-bottom: 0; }
+#tt { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.24); padding: 12px 14px; font-size: 13px; min-width: 260px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+#tt.fijo { pointer-events: auto; border-color: var(--accent); }
 #tt .h { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
 #tt .h button { display: none; } #tt.fijo .h button { display: inline-grid; }
-#tt .cuerpo { display: flex; gap: 22px; align-items: flex-start; }
+#tt .cuerpo { overflow: hidden; overscroll-behavior: contain; outline: none; } #tt.fijo .cuerpo { overflow: auto; padding-right: 8px; scrollbar-width: thin; }
 #tt table { border-collapse: collapse; font-size: inherit; width: 100%; }
-#tt th { position: static; background: none; padding: 4px 0 6px 18px; font-size: 12px; font-weight: 650; color: var(--ink-2); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--axis); }
-#tt td { padding: 5px 0 5px 18px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--grid); }
+#tt th { position: sticky; top: 0; z-index: 1; background: var(--surface); box-shadow: 0 1px 0 var(--axis); padding: 4px 0 6px 14px; font-size: 12px; font-weight: 650; color: var(--ink-2); text-align: right; white-space: nowrap; border-bottom: 0; }
+#tt td { padding: 4px 0 4px 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--grid); }
 #tt th:first-child, #tt td:first-child { text-align: left; padding-left: 0; }
 #tt td:first-child i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
 #tt td:nth-child(2) { font-weight: 700; }
 #tt tr.cero td { color: var(--muted); } #tt tr.cero td:nth-child(2) { font-weight: 400; }
-#tt tr.total td { font-weight: 700; border-bottom: 0; border-top: 1px solid var(--axis); color: var(--ink); }
+#tt tr.total td { position: sticky; bottom: 0; background: var(--surface); box-shadow: 0 -1px 0 var(--axis); font-weight: 700; border-bottom: 0; color: var(--ink); }
 #tt .lista { font-weight: 700; color: var(--ink); } #tt .pausa-t { color: var(--bad); font-weight: 650; } #tt .pausa-p { color: var(--warn); font-weight: 650; }
 #tt .nota { margin-top: 8px; color: var(--ink-2); font-size: 12.5px; }
-#tt.compacta { font-size: 12.5px; } #tt.compacta td { padding-top: 2px; padding-bottom: 2px; }
-@media (max-width: 640px) { #tt { padding: 10px 12px; font-size: 13px; } #tt, #tt.compacta { font-size: 12px; } #tt td:first-child { white-space: normal; min-width: 112px; max-width: 150px; } #tt th { font-size: 11px; white-space: normal; vertical-align: bottom; } #tt th, #tt td { padding-left: 9px; } #tt .pausa-t, #tt .pausa-p, #tt .lista { white-space: normal; } #tt td:nth-child(n+3) { white-space: normal; } }
+@media (max-width: 640px) { #tt { padding: 10px 12px; font-size: 13px; } #tt { font-size: 12px; } #tt td:first-child { white-space: normal; min-width: 92px; max-width: 150px; } #tt th { font-size: 11px; white-space: normal; vertical-align: bottom; } #tt th, #tt td { padding-left: 7px; } #tt .pausa-t, #tt .pausa-p, #tt .lista { white-space: normal; } #tt td:nth-child(n+3) { white-space: normal; } }
 
 .drop { border: 2px dashed var(--axis); border-radius: 10px; padding: 26px 16px; display: grid; gap: 4px; justify-items: center; text-align: center; cursor: pointer; background: var(--surface-2); }
 .drop:hover, .drop.over, .drop:focus-visible { border-color: var(--accent); background: var(--accent-wash); outline: none; }
@@ -488,7 +485,7 @@ const ICON = {
 function tag(kind, cls, label) { const t = h("span", { class: "tag " + cls }); t.innerHTML = ICON[kind]; t.append(document.createTextNode(label)); return t; }
 
 /* ===================== Config de la app (un solo lugar para tocar) ===================== */
-const APP = { id: "grafica-rotacion", nombre: "BASE DE VENTAS", version: "2026-12-29.1" }; // id: no cambiarlo (los tickets viejos quedan con ese origen)
+const APP = { id: "grafica-rotacion", nombre: "BASE DE VENTAS", version: "2026-12-29.2" }; // id: no cambiarlo (los tickets viejos quedan con ese origen)
 const UMBRALES = {
   frenadoDias: 14,   // días sin vender (habiendo vendido en 90 d) para marcar "Frenado"
   caida: -0.30,      // velocidad 30 d vs 90 d para "En caída"
@@ -1192,30 +1189,24 @@ function topPath(x, y, w, hh, r) {
   r = Math.min(r, w / 2, hh);
   return `M${x},${y + hh}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hh}Z`;
 }
-/** Ventana con la tabla de un día (o mes). Muestra TODAS las filas: si no entran a lo alto, arma 2 o 3 columnas, después se
-    compacta y, si ni así, se puede fijar con un clic para desplazarse. */
+/** Ventana con la tabla de un día (o mes). Muestra TODAS las filas en una sola lista vertical: primero las que
+    vendieron y después las que están en 0. El alto tiene tope (ALTO_MAX): lo que no entra se recorre con scroll, con la ventana fijada por un clic. */
 const VENTANA = {
+  ALTO_MAX: 340, // alto máximo de la lista, en píxeles (nunca más del 60 % de la pantalla)
   fija: false, alCerrar: null,
-  cerrar() { this.fija = false; const t = $("#tt"); t.classList.add("hidden"); t.classList.remove("fijo", "compacta"); if (this.alCerrar) { const f = this.alCerrar; this.alCerrar = null; f(); } },
+  cerrar() { this.fija = false; const t = $("#tt"); t.classList.add("hidden"); t.classList.remove("fijo"); if (this.alCerrar) { const f = this.alCerrar; this.alCerrar = null; f(); } },
   abrir({ titulo, cols, filas, total, notas = [] }, cx, cy, fijar, alCerrar) {
     const t = $("#tt"); this.fija = !!fijar; this.alCerrar = fijar ? alCerrar : null;
     const celda = (c) => (c && typeof c === "object" ? h("td", {}, h("span", { class: c.clase, text: c.texto })) : h("td", { text: c }));
     const tabla = (fs, conTotal) => h("table", {}, h("thead", {}, h("tr", {}, cols.map((c) => h("th", { text: c })))),
       h("tbody", {}, fs.map((f) => h("tr", { class: f.cero ? "cero" : null }, h("td", {}, f.color ? h("i", { style: `background:${f.color}` }) : null, f.celdas[0]), f.celdas.slice(1).map(celda))),
         conTotal && total ? h("tr", { class: "total" }, total.map(celda)) : null));
-    const cuerpo = h("div", { class: "cuerpo" }), nota = h("div", { class: "nota" });
-    const textos = notas.filter(Boolean);
-    const armar = (k) => { const por = Math.ceil(filas.length / k); cuerpo.replaceChildren(...Array.from({ length: k }, (_, x) => tabla(filas.slice(x * por, (x + 1) * por), x === k - 1))); };
-    t.replaceChildren(h("div", { class: "h" }, h("span", { text: titulo }), h("button", { class: "q", type: "button", "aria-label": "Cerrar", text: "✕", onclick: () => this.cerrar() })), cuerpo, ...textos.map((x) => h("div", { class: "nota", text: x })), nota);
+    const orden = [...filas.filter((f) => !f.cero), ...filas.filter((f) => f.cero)];
+    const cuerpo = h("div", { class: "cuerpo", tabindex: "-1" }, tabla(orden, true)), nota = h("div", { class: "nota", text: `Son ${fN(filas.length)} filas: hacé clic en el gráfico para fijar la ventana y recorrerla.` });
+    t.replaceChildren(h("div", { class: "h" }, h("span", { text: titulo }), h("button", { class: "q", type: "button", "aria-label": "Cerrar", text: "✕", onclick: () => this.cerrar() })), cuerpo, ...notas.filter(Boolean).map((x) => h("div", { class: "nota", text: x })), nota);
     t.className = fijar ? "fijo" : ""; t.style.left = "0px"; t.style.top = "0px";
-    const entra = () => t.scrollHeight <= innerHeight - 16 && cuerpo.scrollWidth <= innerWidth - 40;
-    let k = 1; armar(1);
-    while (t.scrollHeight > innerHeight - 16 && k < 3 && filas.length > k * 8) { armar(k + 1); if (cuerpo.scrollWidth > innerWidth - 40) { armar(k); break; } k++; }
-    if (!entra()) t.classList.add("compacta");
-    const sobra = t.scrollHeight > innerHeight - 16;
-    nota.textContent = fijar ? "" : sobra ? `Son ${fN(filas.length)} SKUs: clic en el gráfico para fijar la ventana y recorrerla.` : "";
-    if (!nota.textContent) nota.remove();
-    if (sobra && !fijar) { t.style.overflow = "hidden"; t.insertBefore(nota, cuerpo); } else t.style.overflow = "";
+    cuerpo.style.maxHeight = Math.min(this.ALTO_MAX, innerHeight * 0.6) + "px";
+    if (fijar || cuerpo.scrollHeight <= cuerpo.clientHeight + 1) nota.remove();
     const b = t.getBoundingClientRect();
     let left = cx + 18, top = cy - b.height - 12;
     if (left + b.width > innerWidth - 8) left = cx - b.width - 18;
