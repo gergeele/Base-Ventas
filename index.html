@@ -237,6 +237,8 @@ ul.defs { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
 #tt.fijo { pointer-events: auto; border-color: var(--accent); }
 #tt .h { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
 #tt .h button { display: none; } #tt.fijo .h button { display: inline-grid; }
+#tt .ord { all: unset; cursor: pointer; } #tt .ord::after { content: " ↕"; opacity: .4; } #tt .ord:hover { color: var(--ink); } #tt .ord:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+#tt th[aria-sort] { color: var(--accent); } #tt th[aria-sort=ascending] .ord::after { content: " ↑"; opacity: 1; } #tt th[aria-sort=descending] .ord::after { content: " ↓"; opacity: 1; }
 #tt .cuerpo { overflow: hidden; overscroll-behavior: contain; outline: none; } #tt.fijo .cuerpo { overflow: auto; padding-right: 8px; scrollbar-width: thin; }
 #tt table { border-collapse: collapse; font-size: inherit; width: 100%; }
 #tt th { position: sticky; top: 0; z-index: 1; background: var(--surface); box-shadow: 0 1px 0 var(--axis); padding: 4px 0 6px 14px; font-size: 12px; font-weight: 650; color: var(--ink-2); text-align: right; white-space: nowrap; border-bottom: 0; }
@@ -485,7 +487,7 @@ const ICON = {
 function tag(kind, cls, label) { const t = h("span", { class: "tag " + cls }); t.innerHTML = ICON[kind]; t.append(document.createTextNode(label)); return t; }
 
 /* ===================== Config de la app (un solo lugar para tocar) ===================== */
-const APP = { id: "grafica-rotacion", nombre: "BASE DE VENTAS", version: "2026-12-29.2" }; // id: no cambiarlo (los tickets viejos quedan con ese origen)
+const APP = { id: "grafica-rotacion", nombre: "BASE DE VENTAS", version: "2026-12-29.3" }; // id: no cambiarlo (los tickets viejos quedan con ese origen)
 const UMBRALES = {
   frenadoDias: 14,   // días sin vender (habiendo vendido en 90 d) para marcar "Frenado"
   caida: -0.30,      // velocidad 30 d vs 90 d para "En caída"
@@ -1194,15 +1196,30 @@ function topPath(x, y, w, hh, r) {
 const VENTANA = {
   ALTO_MAX: 340, // alto máximo de la lista, en píxeles (nunca más del 60 % de la pantalla)
   fija: false, alCerrar: null,
+  por: null, // orden elegido tocando un título: { col: texto del título, dir: 1 (menor a mayor) | -1 (mayor a menor) } · null = primero lo vendido. Se mantiene al pasar de un día a otro
+  /** Filas en el orden elegido. Usa f.vals (un valor por columna; null = sin dato, va siempre al final) y, si no hay, el texto de la celda. */
+  ordenar(filas, cols) {
+    const c = this.por ? cols.indexOf(this.por.col) : -1, dir = c < 0 ? 1 : this.por.dir;
+    if (c < 0) return [...filas.filter((f) => !f.cero), ...filas.filter((f) => f.cero)];
+    const val = (f) => (c && f.vals ? f.vals[c] : f.celdas[c]);
+    return [...filas].sort((a, b) => { const x = val(a), y = val(b);
+      if (x == null || y == null) return (x == null) - (y == null);
+      return dir * (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "es", { numeric: true })); });
+  },
   cerrar() { this.fija = false; const t = $("#tt"); t.classList.add("hidden"); t.classList.remove("fijo"); if (this.alCerrar) { const f = this.alCerrar; this.alCerrar = null; f(); } },
   abrir({ titulo, cols, filas, total, notas = [] }, cx, cy, fijar, alCerrar) {
     const t = $("#tt"); this.fija = !!fijar; this.alCerrar = fijar ? alCerrar : null;
     const celda = (c) => (c && typeof c === "object" ? h("td", {}, h("span", { class: c.clase, text: c.texto })) : h("td", { text: c }));
-    const tabla = (fs, conTotal) => h("table", {}, h("thead", {}, h("tr", {}, cols.map((c) => h("th", { text: c })))),
-      h("tbody", {}, fs.map((f) => h("tr", { class: f.cero ? "cero" : null }, h("td", {}, f.color ? h("i", { style: `background:${f.color}` }) : null, f.celdas[0]), f.celdas.slice(1).map(celda))),
-        conTotal && total ? h("tr", { class: "total" }, total.map(celda)) : null));
-    const orden = [...filas.filter((f) => !f.cero), ...filas.filter((f) => f.cero)];
-    const cuerpo = h("div", { class: "cuerpo", tabindex: "-1" }, tabla(orden, true)), nota = h("div", { class: "nota", text: `Son ${fN(filas.length)} filas: hacé clic en el gráfico para fijar la ventana y recorrerla.` });
+    const trs = new Map(filas.map((f) => [f, h("tr", { class: f.cero ? "cero" : null }, h("td", {}, f.color ? h("i", { style: `background:${f.color}` }) : null, f.celdas[0]), f.celdas.slice(1).map(celda))]));
+    const trTotal = total ? h("tr", { class: "total" }, total.map(celda)) : null, tbody = h("tbody");
+    const ths = cols.map((c) => h("th", {}, fijar && c ? h("button", { class: "ord", type: "button", title: "Ordenar: menor a mayor, mayor a menor, orden inicial", text: c, onclick: () => tocar(c) }) : c));
+    const acomodar = () => { // solo mueve las filas: la ventana no se vuelve a armar
+      tbody.append(...this.ordenar(filas, cols).map((f) => trs.get(f)), ...(trTotal ? [trTotal] : []));
+      ths.forEach((th, i) => { const on = this.por && this.por.col === cols[i]; if (on) th.setAttribute("aria-sort", this.por.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
+    };
+    const tocar = (c) => { this.por = !this.por || this.por.col !== c ? { col: c, dir: 1 } : this.por.dir > 0 ? { col: c, dir: -1 } : null; acomodar(); cuerpo.scrollTop = 0; };
+    acomodar();
+    const cuerpo = h("div", { class: "cuerpo", tabindex: "-1" }, h("table", {}, h("thead", {}, h("tr", {}, ths)), tbody)), nota = h("div", { class: "nota", text: `Son ${fN(filas.length)} filas: hacé clic en el gráfico para fijar la ventana y recorrerla.` });
     t.replaceChildren(h("div", { class: "h" }, h("span", { text: titulo }), h("button", { class: "q", type: "button", "aria-label": "Cerrar", text: "✕", onclick: () => this.cerrar() })), cuerpo, ...notas.filter(Boolean).map((x) => h("div", { class: "nota", text: x })), nota);
     t.className = fijar ? "fijo" : ""; t.style.left = "0px"; t.style.top = "0px";
     cuerpo.style.maxHeight = Math.min(this.ALTO_MAX, innerHeight * 0.6) + "px";
@@ -1274,7 +1291,7 @@ function barChart(el, { labels, series, height = 260, xLabel, tipTitle, bands = 
   const hit = s("rect", { x: m.l, y: m.t, width: iw, height: ih + tira, fill: "transparent", tabindex: 0, "aria-label": "Gráfico: pasá el mouse para ver valores" });
   svg.append(hit);
   // ventana con el detalle: sigue al mouse; con un clic (o un toque, en el celular) queda fija y se puede recorrer
-  const det = detalle || ((i) => ({ cols: ["", "Valor"], filas: series.map((se) => ({ color: se.color, celdas: [se.name, fmt(se.values[i] || 0)], cero: !se.values[i] })), total: series.length > 1 ? ["Total", fmt(totals[i])] : null }));
+  const det = detalle || ((i) => ({ cols: ["", "Valor"], filas: series.map((se) => ({ color: se.color, celdas: [se.name, fmt(se.values[i] || 0)], vals: [se.name, se.values[i] || 0], cero: !se.values[i] })), total: series.length > 1 ? ["Total", fmt(totals[i])] : null }));
   const marcar = (i) => { hl.setAttribute("x", m.l + i * band); hl.setAttribute("width", band); hl.setAttribute("opacity", 0.06); };
   const show = (i, cx, cy, fijar) => {
     if (VENTANA.fija && !fijar) return;
@@ -1579,7 +1596,7 @@ function vistaMensual(r) {
   ];
   requestAnimationFrame(() => barChart(chartEl, { labels: meses.map((m) => m.mes), series, height: 280, xLabel: fMes, tipTitle: (l) => fMes(l),
     detalle: (i) => { const col = new Map(series.map((se) => [se.key, se.color])), ks = selEf(), m = meses[i];
-      return { cols: ["SKU", "Unidades"], filas: ks.map((k) => ({ color: col.get(k) || "var(--s-otros)", cero: !m.porSku[k], celdas: [etiquetaSku(k), nf0.format(m.porSku[k] || 0)] })), total: ks.length > 1 ? ["Total", nf0.format(m.uv)] : null }; } }));
+      return { cols: ["SKU", "Unidades"], filas: ks.map((k) => ({ color: col.get(k) || "var(--s-otros)", cero: !m.porSku[k], celdas: [etiquetaSku(k), nf0.format(m.porSku[k] || 0)], vals: [k, m.porSku[k] || 0] })), total: ks.length > 1 ? ["Total", nf0.format(m.uv)] : null }; } }));
   return out;
 }
 
@@ -1610,8 +1627,8 @@ function bloqueDiario(r, { claves = selEf(), color = colorSku, nombre = etiqueta
   const detalle = (i) => {
     const d = dias[i], us = (k) => (d.plata[k] ? d.plata[k][1] : 0), P = pubs && pubs[i], fila = (a, b, c, e, f) => [a, b, ...(unidSku ? [c] : []), ...(hayLista ? [e] : []), ...(hayPubs ? [f] : [])];
     return { cols: fila(colSku, colValor, "Unid. de SKU", TXT_LISTA, "Publicaciones ML"),
-      filas: todas.map((k) => { const v = d.porSku[k] || 0, l = listaDe(d, k);
-        return { color: colorDe.get(k) || "var(--s-otros)", cero: !v, celdas: fila(nombre(k), v ? fmt(v) : "0", fN(us(k)), l ? { clase: "lista", texto: textoLista(l, true).replace(/(\$|→) /g, "$1\u00a0") } : "–", hayPubs ? celdaPubs(pubsClave(k, i)) : "") }; }),
+      filas: todas.map((k) => { const v = d.porSku[k] || 0, l = listaDe(d, k), pk = hayPubs ? pubsClave(k, i) : null;
+        return { vals: fila(k, v, us(k), l ? l.min : null, pk && pk.pubs ? pk.pau : null), color: colorDe.get(k) || "var(--s-otros)", cero: !v, celdas: fila(nombre(k), v ? fmt(v) : "0", fN(us(k)), l ? { clase: "lista", texto: textoLista(l, true).replace(/(\$|→) /g, "$1\u00a0") } : "–", hayPubs ? celdaPubs(pk) : "") }; }),
       total: todas.length > 1 ? fila("Total", fmt(d.uv), fN(d.us), "", celdaPubs(P)) : null,
       notas: [hayPubs && !P ? `${TXT_LISTA} y publicaciones: sin dato antes del ${fD(state.pubs.desde)}.` : null] };
   };
@@ -3095,7 +3112,7 @@ function vistaMPDetalle(cod) {
     chartCard = series.length ? [conF ? null : h("p", { class: "warnmsg", style: "margin:0 0 6px", text: "Sin factor de conversión: se grafican unidades vendidas, no consumo." }), series.length > 1 ? legend(series) : null, chartEl]
       : h("p", { class: "muted", text: "Sin ventas en los últimos 13 meses." });
     if (series.length) requestAnimationFrame(() => barChart(chartEl, { labels: meses, series, height: 260, xLabel: fMes, fmt: fv,
-      detalle: (i) => ({ cols: ["SKU", conF ? (enMP ? "Consumo (MP)" : "Consumo") : "Unidades"], filas: orden.map((k, j) => { const v = porMes.get(k + "\n" + i) || 0; return { color: j < top.length ? `var(--s${j + 1})` : "var(--s-otros)", cero: !v, celdas: [k, fv(v)] }; }),
+      detalle: (i) => ({ cols: ["SKU", conF ? (enMP ? "Consumo (MP)" : "Consumo") : "Unidades"], filas: orden.map((k, j) => { const v = porMes.get(k + "\n" + i) || 0; return { color: j < top.length ? `var(--s${j + 1})` : "var(--s-otros)", cero: !v, celdas: [k, fv(v)], vals: [k, v] }; }),
         total: orden.length > 1 ? ["Total", fv(orden.reduce((a, k) => a + (porMes.get(k + "\n" + i) || 0), 0))] : null }),
       tipTitle: (l) => `${fMes(l)}${l === hoyIso.slice(0, 7) ? " (mes en curso)" : ""} · ${conF ? (enMP ? "consumo en materias primas" : `consumo en ${f.unidad}${f.modo === "plana" ? " (sin merma)" : ""}`) : "unidades vendidas"}` }));
   }
@@ -3237,7 +3254,7 @@ const FUNCIONAMIENTO = [
     "Si elegís varios SKUs, la reposición tiene sentido solo si son el mismo producto.",
   ]],
   ["Pestañas Mensual y Diario", [
-    "Gráfico y tabla por mes o por día, apilados por SKU. Al pasar el mouse por un día se abre una tabla con todos los SKUs elegidos: unidades, Precio lista y publicaciones activas o pausadas. Con un clic (o un toque en el celular) la ventana queda fija para recorrerla; se cierra con ✕, Esc o tocando afuera.",
+    "Gráfico y tabla por mes o por día, apilados por SKU. Al pasar el mouse por un día se abre una tabla con todos los SKUs elegidos: unidades, Precio lista y publicaciones activas o pausadas. Con un clic (o un toque en el celular) la ventana queda fija para recorrerla; se cierra con ✕, Esc o tocando afuera. Con la ventana fija, tocá un título para ordenar por esa columna: de menor a mayor, otra vez de mayor a menor, y otra vez vuelve al orden inicial.",
     "Las barras usan hasta 8 colores: si elegís más SKUs, los que menos venden van juntos en gris (\"Otros\"). En la ventana están todos, uno por uno.",
     `En Diario, las bandas y filas rojas son ${UMBRALES.rachaDias} o más días seguidos sin venta: probables quiebres de stock o publicaciones pausadas.`,
     "Precio lista: al lado de cada SKU está el de hoy en Mercado Libre, y al pasar el mouse por un día, el de ese día (antes → después si cambió). Con un SKU hay además una columna en la tabla; con varios, va debajo de las unidades de cada uno. En Materia prima aparece cuando apilás por SKU. Hay dato desde el 02/11/2026.",
