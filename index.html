@@ -488,7 +488,7 @@ const ICON = {
 function tag(kind, cls, label) { const t = h("span", { class: "tag " + cls }); t.innerHTML = ICON[kind]; t.append(document.createTextNode(label)); return t; }
 
 /* ===================== Config de la app (un solo lugar para tocar) ===================== */
-const APP = { id: "grafica-rotacion", nombre: "BASE DE VENTAS", version: "2026-12-17.3" }; // id: no cambiarlo (los tickets viejos quedan con ese origen)
+const APP = { id: "grafica-rotacion", nombre: "BASE DE VENTAS", version: "2026-12-29.1" }; // id: no cambiarlo (los tickets viejos quedan con ese origen)
 const UMBRALES = {
   frenadoDias: 14,   // días sin vender (habiendo vendido en 90 d) para marcar "Frenado"
   caida: -0.30,      // velocidad 30 d vs 90 d para "En caída"
